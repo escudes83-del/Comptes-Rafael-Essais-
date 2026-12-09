@@ -1268,7 +1268,7 @@ input, textarea, select { cursor: text; }
 <body>
 <div id="sandboxBanner" style="position:sticky;top:0;z-index:10000;background:linear-gradient(90deg,#10324a,#14405f);border-bottom:2px solid #4fc3f7;padding:7px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
   <span style="font-size:13px;font-weight:800;color:#8fdcff;letter-spacing:.4px;">🎓 FUTUR ÉTUDIANT</span>
-  <span style="font-size:11px;color:#cfe8f5;flex:1;min-width:220px;">Simulation hors ligne — <b>aucune synchronisation</b>, les vrais comptes de Rafael ne sont pas touchés.</span>
+  <span style="font-size:11px;color:#cfe8f5;flex:1;min-width:220px;">Simulation sauvegardée sur sa <b>propre</b> adresse — les vrais comptes de Rafael ne sont jamais modifiés.</span>
   <span style="font-size:11px;color:#cfe8f5;">Début des cours :</span>
   <button id="btnScJan" onclick="changerDebutScenario('janvier')" style="border:1px solid #4fc3f7;border-radius:5px;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;">Janvier 2027</button>
   <button id="btnScMar" onclick="changerDebutScenario('mars')" style="border:1px solid #4fc3f7;border-radius:5px;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;">Mars 2027</button>
@@ -1796,16 +1796,21 @@ input, textarea, select { cursor: text; }
 </div>
 
 <script>
-// 🎓 COPIE « FUTUR ÉTUDIANT » — HORS LIGNE. Aucune requête vers Firebase n'est possible :
-// ce garde-fou rejette tout appel réseau vers firebaseio, quoi que fasse le reste du code.
+// 🎓 COPIE « FUTUR ÉTUDIANT » — adresse Firebase PROPRE : comptes_rafael_FUTUR_ETUDIANT.
+// Garde-fou réseau : tout appel vers firebaseio est rejeté, sauf
+//   (a) l'adresse de la copie (lecture, écriture, sauvegardes de la copie) ;
+//   (b) une LECTURE (GET) de comptes_rafael_v1.json, seulement pendant « Partir des vrais chiffres ».
+// Aucune écriture n'est possible sur les vrais comptes (v1, mini-app) : le code la refuse ici.
 (function(){
   const _f = window.fetch;
   window.fetch = function(u, init){
-    if (String(u).indexOf('firebaseio') !== -1) {
+    const url = String(u);
+    if (url.indexOf('firebaseio') !== -1) {
+      const methode = (init && init.method ? String(init.method) : 'GET').toUpperCase();
+      const propre = /\/comptes_rafael_FUTUR_ETUDIANT(_backups[^?]*)?\.json(\?|$)/.test(url);
       const lectureReelle = window.__autoriseLectureReel === true
-        && /\/comptes_rafael_v1\.json$/.test(String(u))
-        && (!init || !init.method || String(init.method).toUpperCase() === 'GET');
-      if (!lectureReelle) return Promise.reject(new Error('Copie Futur étudiant : hors ligne'));
+        && /\/comptes_rafael_v1\.json$/.test(url) && methode === 'GET';
+      if (!propre && !lectureReelle) return Promise.reject(new Error('Copie Futur étudiant : accès refusé'));
     }
     return _f.apply(this, arguments);
   };
@@ -2138,7 +2143,9 @@ function changerDebutScenario(debut) {
   render();
 }
 async function partirDesVraisChiffres() {
-  if (!confirm('Copier les VRAIS chiffres de Rafael dans cette simulation ?\n\nLecture seule : rien n’est écrit dans les vrais comptes. Les saisies de cette copie seront remplacées.')) return;
+  if (!confirm('Copier les VRAIS chiffres de Rafael dans cette simulation ?\n\nLecture seule : rien n’est écrit dans les vrais comptes. Le scénario et tes réglages (début, scolarité) sont conservés ; seules les saisies ajoutées à la main dans cette copie sont remplacées.')) return;
+  window.__gelerSauvegardes = true;
+  for (let i = 0; i < 30 && typeof _fbEnCours !== 'undefined' && _fbEnCours; i++) await new Promise(r => setTimeout(r, 100));
   let reel = null;
   try { const loc = localStorage.getItem(STORAGE_KEY_REEL); if (loc) reel = JSON.parse(loc); } catch(e) {}
   if (!reel) {
@@ -2150,9 +2157,18 @@ async function partirDesVraisChiffres() {
     } catch(e) { /* traité ci-dessous */ }
     finally { window.__autoriseLectureReel = false; }
   }
-  if (!reel) { alert('Impossible de lire les vrais chiffres (pas de données locales, pas de réseau).'); return; }
-  delete reel._scFutur; reel._savedAt = 0;
+  if (!reel) { window.__gelerSauvegardes = false; alert('Impossible de lire les vrais chiffres (pas de données locales, pas de réseau).'); return; }
+  reel = JSON.parse(JSON.stringify(reel));
+  if (state._scScol1 !== undefined) reel._scScol1 = state._scScol1;
+  if (state._scScol2 !== undefined) reel._scScol2 = state._scScol2;
+  appliquerScenarioFutur(reel, state._scFutur || 'janvier');
+  reel._savedAt = Date.now();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(reel));
+  // On écrit aussi le nouvel état sur l'adresse PROPRE de la copie (jamais sur les vrais comptes),
+  // pour qu'une sauvegarde en cours de l'ancien état ne puisse pas repasser devant.
+  try {
+    await fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json', { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(reel) });
+  } catch(e) { /* hors ligne : le navigateur garde déjà le nouvel état */ }
   location.reload();
 }
 function reinitialiserScenario() {
@@ -7992,7 +8008,7 @@ async function restaurerSauvegardeAuto(dateKey) {
 const FIREBASE_URL = 'https://comptes-rafael-default-rtdb.firebaseio.com';
 
 async function saveToFirebase() {
-  return; // copie Futur étudiant : jamais de synchronisation
+  if (window.__gelerSauvegardes) return; // « Partir des vrais chiffres » en cours
   // Garde : ne jamais écrire avant d'avoir lu Firebase au moins une fois.
   if (!_fbLu) return;
   // Une seule écriture à la fois ; une demande arrivée pendant est rejouée après.
@@ -8132,7 +8148,6 @@ function _fbFusionnerEtats(distant, local) {
 }
 
 async function loadFromFirebase() {
-  return; // copie Futur étudiant : jamais de synchronisation
   try {
     const res = await fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json');
     const raw = await res.json();

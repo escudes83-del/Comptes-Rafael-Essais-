@@ -3752,7 +3752,7 @@ function renderRappels() {
         ${resteBudgetSugg > 0 ? `<div style="font-size:9px;color:var(--muted);text-align:center;line-height:1.3;">dont ${fmt(resteBudgetSugg)} de budget restant à dépenser</div>` : ''}
         <div style="font-size:9.5px;color:var(--muted);margin-top:2px;text-align:center;line-height:1.3;">${
           libelleDateVirement
-            ? `à faire le <b style="color:var(--accent2);">${libelleDateVirement}</b><br>l'argent reste en épargne d'ici là`
+            ? `au plus tard le <b style="color:var(--accent2);">${libelleDateVirement}</b>`
             : `à faire maintenant`
         }</div>
       </div>`;
@@ -4048,17 +4048,13 @@ function ouvrirSuggestionVirement(montant, periodeKey) {
     if (typeEl) typeEl.value = 'retrait';
     if (montantEl) montantEl.value = montant.toFixed(2);
     if (descEl) descEl.value = 'Pour garder le compte positif';
+    // 18/12/2026 : date du jour par défaut, modifiable. Seule une période future garde une
+    // date à elle (le 1er de son 2e mois), sinon l'argent partirait trop tôt.
     if (dateEl && periodeKey) {
-      // Date par défaut : le 1er du 2e mois de la période (nourriture/perso déjà entamés,
-      // mais avant le métro du 1er du mois suivant) — laisse l'argent en épargne le plus longtemps possible.
       const debutPeriode = getDateDebutPeriode(periodeKey);
-      if (debutPeriode) {
-        const dateDefaut = new Date(debutPeriode.getFullYear(), debutPeriode.getMonth() + 1, 1);
-        const yyyy = dateDefaut.getFullYear();
-        const mm = String(dateDefaut.getMonth() + 1).padStart(2, '0');
-        const dd = String(dateDefaut.getDate()).padStart(2, '0');
-        dateEl.value = `${yyyy}-${mm}-${dd}`;
-      }
+      dateEl.value = (debutPeriode && getPeriodeIndex(periodeKey) > getCurrentPeriodeIndex())
+        ? _gymCle(new Date(debutPeriode.getFullYear(), debutPeriode.getMonth() + 1, 1))
+        : getDateRef();
     }
   }, 30);
 }
@@ -4342,7 +4338,7 @@ function ouvrirSaisieRappel(rappelId, periode, cat, desc) {
   document.getElementById('depCat').value = cat;
   document.getElementById('depDesc').value = desc;
   const p = PERIODES.find(x => x.key === periode);
-  if (p) document.getElementById('depDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
+  if (p) document.getElementById('depDate').value = getDatePourPeriode(periode);
   document.getElementById('depRembRow').style.display = 'block';
 }
 
@@ -5189,14 +5185,14 @@ function retablirDette() {
 // ============================================================================
 const AIDES = {
   alerteDeficit: {
-    fr: { titre: "🐾 DÉFICIT PROJETÉ", aquoi: "Cette période va se terminer avec un solde NÉGATIF. Ce n'est pas une prévision lointaine : si rien ne change, le compte passera sous zéro.", etapes: ["<b>Clique sur la bulle rouge.</b> La fenêtre Épargne s'ouvre avec un virement déjà pré-rempli.", "Le <b>montant</b> proposé est le minimum pour finir la période à 100 $, pas plus.", "La <b>date</b> proposée est le 1er du 2e mois de la période, pour laisser l'argent en épargne le plus longtemps possible.", "Vérifie, puis valide. Le retrait d'épargne et l'entrée « Autre revenu » sont créés ensemble.", "Si tu ne veux pas puiser dans l'épargne : réduis les dépenses à venir, ou corrige le budget de la période."], notes: "<b>Pourquoi maintenant :</b> l'alerte apparaît tôt exprès, pour laisser le choix. Attendre le dernier moment force à retirer davantage. Si l'épargne ne suffit pas, c'est l'alerte <b>⚠️ ÉPARGNE INSUFFISANTE</b> qui prendra le relais — et là il faut agir sur les dépenses, pas sur les virements." },
-    en: { titre: "🐾 PROJECTED DEFICIT", aquoi: "This period will end with a NEGATIVE balance. This is not a distant forecast: if nothing changes, the account will go below zero.", etapes: ["<b>Click the red bubble.</b> The Savings window opens with a transfer already filled in.", "The suggested <b>amount</b> is the minimum to end the period at $100, no more.", "The suggested <b>date</b> is the 1st of the period's second month, to keep the money in savings as long as possible.", "Check it, then confirm. The savings withdrawal and the \"Autre revenu\" entry are created together.", "If you would rather not use savings: cut upcoming spending, or fix the period's budget."], notes: "<b>Why now:</b> the alert appears early on purpose, to leave a choice. Waiting until the last moment forces a bigger withdrawal. If savings are not enough, the <b>⚠️ ÉPARGNE INSUFFISANTE</b> alert takes over — and then you must act on spending, not on transfers." },
-    es: { titre: "🐾 DÉFICIT PREVISTO", aquoi: "Este periodo va a terminar con saldo NEGATIVO. No es una previsión lejana: si nada cambia, la cuenta bajará de cero.", etapes: ["<b>Pulsa la burbuja roja.</b> Se abre la ventana de Ahorro con una transferencia ya rellenada.", "El <b>importe</b> propuesto es el mínimo para terminar el periodo en 100 $, ni un céntimo más.", "La <b>fecha</b> propuesta es el día 1 del segundo mes del periodo, para dejar el dinero en el ahorro el mayor tiempo posible.", "Revísalo y valida. La retirada de ahorro y el apunte « Autre revenu » se crean juntos.", "Si prefieres no tocar el ahorro: reduce los gastos futuros, o corrige el presupuesto del periodo."], notes: "<b>Por qué ahora:</b> la alerta aparece pronto a propósito, para dejar margen de elección. Esperar al último momento obliga a sacar más. Si el ahorro no basta, tomará el relevo la alerta <b>⚠️ ÉPARGNE INSUFFISANTE</b> — y entonces hay que actuar sobre los gastos, no sobre las transferencias." }
+    fr: { titre: "🐾 DÉFICIT PROJETÉ", aquoi: "Cette période va se terminer avec un solde NÉGATIF. Ce n'est pas une prévision lointaine : si rien ne change, le compte passera sous zéro.", etapes: ["<b>Clique sur la bulle rouge.</b> La fenêtre Épargne s'ouvre avec un virement déjà pré-rempli.", "Le <b>montant</b> proposé est le minimum pour finir la période à 100 $, pas plus.", "La <b>date</b> proposée est celle du jour. Tu peux la changer.", "Vérifie, puis valide. Le retrait d'épargne et l'entrée « Autre revenu » sont créés ensemble.", "Si tu ne veux pas puiser dans l'épargne : réduis les dépenses à venir, ou corrige le budget de la période."], notes: "<b>Pourquoi maintenant :</b> l'alerte apparaît tôt exprès, pour laisser le choix. Attendre le dernier moment force à retirer davantage. Si l'épargne ne suffit pas, c'est l'alerte <b>⚠️ ÉPARGNE INSUFFISANTE</b> qui prendra le relais — et là il faut agir sur les dépenses, pas sur les virements." },
+    en: { titre: "🐾 PROJECTED DEFICIT", aquoi: "This period will end with a NEGATIVE balance. This is not a distant forecast: if nothing changes, the account will go below zero.", etapes: ["<b>Click the red bubble.</b> The Savings window opens with a transfer already filled in.", "The suggested <b>amount</b> is the minimum to end the period at $100, no more.", "The suggested <b>date</b> is today's date. You can change it.", "Check it, then confirm. The savings withdrawal and the \"Autre revenu\" entry are created together.", "If you would rather not use savings: cut upcoming spending, or fix the period's budget."], notes: "<b>Why now:</b> the alert appears early on purpose, to leave a choice. Waiting until the last moment forces a bigger withdrawal. If savings are not enough, the <b>⚠️ ÉPARGNE INSUFFISANTE</b> alert takes over — and then you must act on spending, not on transfers." },
+    es: { titre: "🐾 DÉFICIT PREVISTO", aquoi: "Este periodo va a terminar con saldo NEGATIVO. No es una previsión lejana: si nada cambia, la cuenta bajará de cero.", etapes: ["<b>Pulsa la burbuja roja.</b> Se abre la ventana de Ahorro con una transferencia ya rellenada.", "El <b>importe</b> propuesto es el mínimo para terminar el periodo en 100 $, ni un céntimo más.", "La <b>fecha</b> propuesta es la de hoy. Puedes cambiarla.", "Revísalo y valida. La retirada de ahorro y el apunte « Autre revenu » se crean juntos.", "Si prefieres no tocar el ahorro: reduce los gastos futuros, o corrige el presupuesto del periodo."], notes: "<b>Por qué ahora:</b> la alerta aparece pronto a propósito, para dejar margen de elección. Esperar al último momento obliga a sacar más. Si el ahorro no basta, tomará el relevo la alerta <b>⚠️ ÉPARGNE INSUFFISANTE</b> — y entonces hay que actuar sobre los gastos, no sobre las transferencias." }
   },
   alerteSuggestion: {
-    fr: { titre: "💡 SUGGESTION", aquoi: "La période en cours va finir sous 100 $ — pas forcément en négatif, mais trop juste pour être confortable.", etapes: ["<b>Clique sur la bulle bleue.</b> Le virement épargne→courant est pré-rempli.", "Montant : le minimum pour finir à 100 $. Date : le 1er du 2e mois de la période.", "Valide si ça te convient, ou ferme la bulle si tu préfères ne rien faire.", "Rien n'est obligatoire : c'est une suggestion, pas une alerte de danger."], notes: "<b>Différence avec 🐾 DÉFICIT PROJETÉ :</b> ici le compte ne passe pas en négatif, il descend seulement sous le seuil de confort de 100 $. C'est le moment idéal pour agir sans stress — un petit virement maintenant évite un gros plus tard." },
-    en: { titre: "💡 SUGGESTION", aquoi: "The current period will end below $100 — not necessarily negative, but too tight to be comfortable.", etapes: ["<b>Click the blue bubble.</b> The savings-to-current transfer is pre-filled.", "Amount: the minimum to end at $100. Date: the 1st of the period's second month.", "Confirm if it suits you, or close the bubble if you prefer to do nothing.", "Nothing is mandatory: this is a suggestion, not a danger alert."], notes: "<b>Difference from 🐾 DÉFICIT PROJETÉ:</b> here the account does not go negative, it only drops below the $100 comfort floor. This is the ideal moment to act calmly — a small transfer now avoids a big one later." },
-    es: { titre: "💡 SUGERENCIA", aquoi: "El periodo en curso terminará por debajo de 100 $ — no necesariamente en negativo, pero demasiado justo para estar tranquilo.", etapes: ["<b>Pulsa la burbuja azul.</b> La transferencia ahorro→cuenta corriente viene ya rellenada.", "Importe: el mínimo para terminar en 100 $. Fecha: el día 1 del segundo mes del periodo.", "Valida si te parece bien, o cierra la burbuja si prefieres no hacer nada.", "Nada es obligatorio: es una sugerencia, no una alerta de peligro."], notes: "<b>Diferencia con 🐾 DÉFICIT PROJETÉ:</b> aquí la cuenta no se pone en negativo, solo baja del umbral de comodidad de 100 $. Es el momento ideal para actuar con calma — una transferencia pequeña ahora evita una grande después." }
+    fr: { titre: "💡 SUGGESTION", aquoi: "La période en cours va finir sous 100 $ — pas forcément en négatif, mais trop juste pour être confortable.", etapes: ["<b>Clique sur la bulle bleue.</b> Le virement épargne→courant est pré-rempli.", "Montant : le minimum pour finir à 100 $. Date : celle du jour, modifiable.", "Valide si ça te convient, ou ferme la bulle si tu préfères ne rien faire.", "Rien n'est obligatoire : c'est une suggestion, pas une alerte de danger."], notes: "<b>Différence avec 🐾 DÉFICIT PROJETÉ :</b> ici le compte ne passe pas en négatif, il descend seulement sous le seuil de confort de 100 $. C'est le moment idéal pour agir sans stress — un petit virement maintenant évite un gros plus tard." },
+    en: { titre: "💡 SUGGESTION", aquoi: "The current period will end below $100 — not necessarily negative, but too tight to be comfortable.", etapes: ["<b>Click the blue bubble.</b> The savings-to-current transfer is pre-filled.", "Amount: the minimum to end at $100. Date: today, editable.", "Confirm if it suits you, or close the bubble if you prefer to do nothing.", "Nothing is mandatory: this is a suggestion, not a danger alert."], notes: "<b>Difference from 🐾 DÉFICIT PROJETÉ:</b> here the account does not go negative, it only drops below the $100 comfort floor. This is the ideal moment to act calmly — a small transfer now avoids a big one later." },
+    es: { titre: "💡 SUGERENCIA", aquoi: "El periodo en curso terminará por debajo de 100 $ — no necesariamente en negativo, pero demasiado justo para estar tranquilo.", etapes: ["<b>Pulsa la burbuja azul.</b> La transferencia ahorro→cuenta corriente viene ya rellenada.", "Importe: el mínimo para terminar en 100 $. Fecha: la de hoy, modificable.", "Valida si te parece bien, o cierra la burbuja si prefieres no hacer nada.", "Nada es obligatorio: es una sugerencia, no una alerta de peligro."], notes: "<b>Diferencia con 🐾 DÉFICIT PROJETÉ:</b> aquí la cuenta no se pone en negativo, solo baja del umbral de comodidad de 100 $. Es el momento ideal para actuar con calma — una transferencia pequeña ahora evita una grande después." }
   },
   alerteEpargneInsuffisante: {
     fr: { titre: "⚠️ ÉPARGNE INSUFFISANTE", aquoi: "L'épargne ne suffira plus à combler les déficits dans les 3 prochaines périodes. Le virement ne peut plus être la solution.", etapes: ["<b>Ouvre 📊 Voir la projection</b> (fenêtre Épargne) pour voir la période exacte où l'épargne s'épuise.", "Regarde ce qui pèse le plus : loyer, budget nourriture/perso, frais divers.", "Trois leviers réels : <b>réduire les budgets</b> (🔧 Paramètres), <b>augmenter les revenus</b>, ou <b>reporter une dépense</b>.", "Un virement d'épargne ne fera que déplacer le problème de quelques semaines."], notes: "<b>C'est la seule alerte qui ne se règle pas avec un bouton.</b> Elle signale un déséquilibre de fond : les dépenses dépassent durablement les revenus. Elle n'apparaît que si la rupture est prévue dans les ~3 mois, pour ne pas alarmer inutilement sur des projections lointaines." },
@@ -5274,9 +5270,9 @@ const AIDES = {
     es: { titre: "📊 Proyección del ahorro", aquoi: "Responde a una sola pregunta: ¿hasta cuándo puede durar el ahorro si se usa para mantener la cuenta corriente por encima de 100 $?", etapes: ["Abre <b>💰 Compte Épargne</b> y luego <b>📊 Voir la projection</b>.", "La app parte del saldo de <b>final del periodo en curso</b> y avanza periodo a periodo, aplicando los ingresos y gastos previstos.", "En cuanto un periodo terminaría <b>por debajo de 100 $</b>, saca del ahorro justo lo necesario para volver a 100 $ — ni un céntimo más.", "Se detiene en el periodo en que el ahorro ya no basta: esa es la fecha de agotamiento.", "Cada línea muestra el saldo <b>sin</b> ayuda, el importe sacado, el saldo después y lo que queda de ahorro."], notes: "<b>Tres cosas que conviene saber.</b> ① El punto de partida <b>no</b> es el saldo de hoy, sino el saldo de final de periodo, calculado como si el periodo ya hubiera terminado — si no, el resultado cambiaría cada día. ② El umbral de 100 $ es un <b>suelo de seguridad</b>, no un objetivo: solo se transfiere el mínimo. ③ Cuando se propone realmente una transferencia, su fecha es el <b>día 1 del segundo mes del periodo</b>: el dinero se queda en el ahorro todo el primer mes y solo llega cuando se cobra el metro. Es una simulación — <b>no se guarda nada</b>." }
   },
   suggestionVirement: {
-    fr: { titre: "💡 Suggestion de virement", aquoi: "Propose de transférer de l'épargne vers le compte courant quand une période risque de finir trop bas.", etapes: ["La pastille apparaît dès le début de la période concernée, pour laisser le temps de réagir.", "Clique dessus : la fenêtre Épargne s'ouvre avec le virement <b>déjà pré-rempli</b> — type retrait, montant calculé, date choisie.", "Vérifie et confirme, ou ferme si tu préfères gérer autrement.", "Tu peux modifier le montant et la date avant de valider : rien n'est imposé."], notes: "<b>La date proposée est le 1er du 2e mois de la période</b> — par exemple le 1er septembre pour la période du 16 août au 15 septembre. Ce n'est pas un hasard : c'est le jour où le métro est débité, donc le dernier moment utile. L'argent reste ainsi en épargne pendant tout le premier mois, au lieu d'être transféré dès le 16. Le montant, lui, est le minimum nécessaire pour finir la période au-dessus de 100 $." },
-    en: { titre: "💡 Transfer suggestion", aquoi: "Suggests moving money from savings to the current account when a period risks ending too low.", etapes: ["The badge appears from the start of the affected period, leaving time to react.", "Click it: the Savings window opens with the transfer <b>already pre-filled</b> — withdrawal type, computed amount, chosen date.", "Check and confirm, or close it if you prefer another approach.", "You can change the amount and date before saving: nothing is forced."], notes: "<b>The suggested date is the 1st of the period's second month</b> — e.g. 1 September for the 16 August–15 September period. That is not arbitrary: it is the day the metro is charged, so the last useful moment. The money therefore stays in savings for the whole first month instead of being moved on the 16th. The amount is the minimum needed to end the period above $100." },
-    es: { titre: "💡 Sugerencia de transferencia", aquoi: "Propone pasar dinero del ahorro a la cuenta corriente cuando un periodo corre el riesgo de terminar demasiado bajo.", etapes: ["El aviso aparece desde el principio del periodo afectado, para dar tiempo a reaccionar.", "Púlsalo: se abre la ventana de Ahorro con la transferencia <b>ya rellenada</b> — tipo retirada, importe calculado, fecha elegida.", "Revisa y confirma, o ciérralo si prefieres gestionarlo de otra forma.", "Puedes cambiar el importe y la fecha antes de validar: nada es obligatorio."], notes: "<b>La fecha propuesta es el día 1 del segundo mes del periodo</b> — por ejemplo el 1 de septiembre para el periodo del 16 de agosto al 15 de septiembre. No es casualidad: es el día en que se cobra el metro, o sea el último momento útil. Así el dinero se queda en el ahorro todo el primer mes en vez de moverse ya el día 16. El importe es el mínimo necesario para terminar el periodo por encima de 100 $." }
+    fr: { titre: "💡 Suggestion de virement", aquoi: "Propose de transférer de l'épargne vers le compte courant quand une période risque de finir trop bas.", etapes: ["La pastille apparaît dès le début de la période concernée, pour laisser le temps de réagir.", "Clique dessus : la fenêtre Épargne s'ouvre avec le virement <b>déjà pré-rempli</b> — type retrait, montant calculé, date choisie.", "Vérifie et confirme, ou ferme si tu préfères gérer autrement.", "Tu peux modifier le montant et la date avant de valider : rien n'est imposé."], notes: "<b>La date proposée est celle du jour, et tu peux la changer. La date limite conseillée est le 1er du 2e mois de la période</b> — par exemple le 1er septembre pour la période du 16 août au 15 septembre. Ce n'est pas un hasard : c'est le jour où le métro est débité, donc le dernier moment utile. L'argent reste ainsi en épargne pendant tout le premier mois, au lieu d'être transféré dès le 16. Le montant, lui, est le minimum nécessaire pour finir la période au-dessus de 100 $." },
+    en: { titre: "💡 Transfer suggestion", aquoi: "Suggests moving money from savings to the current account when a period risks ending too low.", etapes: ["The badge appears from the start of the affected period, leaving time to react.", "Click it: the Savings window opens with the transfer <b>already pre-filled</b> — withdrawal type, computed amount, chosen date.", "Check and confirm, or close it if you prefer another approach.", "You can change the amount and date before saving: nothing is forced."], notes: "<b>The suggested date is today, and you can change it. The recommended deadline is the 1st of the period's second month</b> — e.g. 1 September for the 16 August–15 September period. That is not arbitrary: it is the day the metro is charged, so the last useful moment. The money therefore stays in savings for the whole first month instead of being moved on the 16th. The amount is the minimum needed to end the period above $100." },
+    es: { titre: "💡 Sugerencia de transferencia", aquoi: "Propone pasar dinero del ahorro a la cuenta corriente cuando un periodo corre el riesgo de terminar demasiado bajo.", etapes: ["El aviso aparece desde el principio del periodo afectado, para dar tiempo a reaccionar.", "Púlsalo: se abre la ventana de Ahorro con la transferencia <b>ya rellenada</b> — tipo retirada, importe calculado, fecha elegida.", "Revisa y confirma, o ciérralo si prefieres gestionarlo de otra forma.", "Puedes cambiar el importe y la fecha antes de validar: nada es obligatorio."], notes: "<b>La fecha propuesta es la de hoy, y puedes cambiarla. La fecha límite aconsejada es el día 1 del segundo mes del periodo</b> — por ejemplo el 1 de septiembre para el periodo del 16 de agosto al 15 de septiembre. No es casualidad: es el día en que se cobra el metro, o sea el último momento útil. Así el dinero se queda en el ahorro todo el primer mes en vez de moverse ya el día 16. El importe es el mínimo necesario para terminar el periodo por encima de 100 $." }
   },
   reliquat: {
     fr: { titre: "🎁 Reliquat", aquoi: "Ce qui reste des budgets Nourriture et Perso à la fin d'une période. Une bulle verte apparaît au début de la période suivante.", etapes: ["Clique sur la bulle verte pour voir le montant.", "Choisis : reporter sur le budget <b>Nourriture</b> ou <b>Perso</b>, verser au <b>💰 Compte Épargne</b>, ou l'appliquer à la <b>dette</b>.", "Ou ferme avec ✕ pour ne rien faire."], notes: "La bulle expire après 10 jours. Si une catégorie a été dépassée, le reliquat peut être négatif : c'est un déficit, pas un bonus." },
@@ -7226,7 +7222,7 @@ function openModalSalaireVM() {
   openModal('modalSalaire');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    document.getElementById('salDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
+    document.getElementById('salDate').value = getDatePourPeriode(selectedMois);
   }
 }
 
@@ -7234,7 +7230,7 @@ function openModalAutreVM() {
   openModal('modalAutreSource');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    document.getElementById('asDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
+    document.getElementById('asDate').value = getDatePourPeriode(selectedMois);
   }
 }
 
@@ -7243,7 +7239,7 @@ function openModalDepenseVM(cat) {
   document.getElementById('depCat').value = cat;
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    document.getElementById('depDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
+    document.getElementById('depDate').value = getDatePourPeriode(selectedMois);
   }
   // Afficher/masquer le champ remboursement selon la catégorie
   document.getElementById('depRembRow').style.display =
@@ -7582,8 +7578,7 @@ function openModalDepenseForMonth() {
   openModal('modalDepense');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    // Pré-remplir date au 20 du mois de début
-    const d = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
+    const d = getDatePourPeriode(selectedMois);
     document.getElementById('depDate').value = d;
   }
 }
@@ -7592,7 +7587,7 @@ function openModalAutreSourceForMonth() {
   openModal('modalAutreSource');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    const d = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
+    const d = getDatePourPeriode(selectedMois);
     document.getElementById('asDate').value = d;
   }
 }

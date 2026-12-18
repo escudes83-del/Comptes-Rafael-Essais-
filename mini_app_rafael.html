@@ -1081,7 +1081,7 @@ function ouvrirDrawer(groupe) {
    'gym-dt','netflix-dt','fido-dt','metro-dt','bixi-dt','sante-dt',
    'ep-ret-dt','ep-dep-dt','ep-int-dt','ep-ext-dt','ep-rdir-dt','dette-dt'].forEach(id => {
     const d = document.getElementById(id);
-    if (d && !d.value) d.value = getDateAujourdhui();
+    if (d) d.value = getDateAujourdhui();   // toujours la date du jour à l'ouverture
   });
   renderDrawer();
 }
@@ -1764,7 +1764,7 @@ function renderAlerteVirement() {
   tab.style.display = 'block';
   const banTxt = document.getElementById('ban-txt');
   if (banTxt) banTxt.textContent = montant > 0
-    ? `Virer ${fmt(montant)} — ${aVenir ? 'le ' + libDate : 'maintenant'}`
+    ? `Virer ${fmt(montant)} — ${aVenir ? 'avant le ' + libDate : 'maintenant'}`
     : `Il manquera ${fmt(besoin)} — épargne non disponible`;
   const manque = _cents(besoin - montant);
   box.innerHTML = `
@@ -1783,7 +1783,7 @@ function renderAlerteVirement() {
       </div>
       <div style="text-align:center;font-size:12px;color:${aVenir ? '#e8c07a' : '#e24b4a'};line-height:1.5;">
         ${aVenir
-          ? `à faire le <b>${libDate}</b><br><span style="color:#8fa6bd;font-size:11px;">l'argent reste en épargne d'ici là</span>`
+          ? `au plus tard le <b>${libDate}</b>`
           : `<b>à faire maintenant</b>`}
       </div>
       <div style="font-size:11px;color:#8fa6bd;margin-top:10px;line-height:1.5;">
@@ -1808,7 +1808,7 @@ function virerDepuisAlerte(montant, dateV) {
     const t = document.getElementById('ep-ret-dt');
     if (a) a.value = montant.toFixed(2);
     if (d) d.value = 'Pour garder le compte positif';
-    if (t && dateV) t.value = dateV;
+    if (t) t.value = getDateAujourdhui();   // modifiable
     const sect = document.getElementById('sect-ep-retrait');
     if (sect) { document.querySelectorAll('.sect').forEach(x=>x.classList.remove('open')); sect.classList.add('open'); }
   }, 60);

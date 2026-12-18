@@ -1220,6 +1220,9 @@ function renderDrawer() {
   const elEp = document.getElementById('ep-solde');
   if (elEp) elEp.textContent = fmt(getSoldeEpargne());
   const mv = getEpargneMouvements();
+  const elApres = document.getElementById('ep-apres');
+  if (elApres) elApres.textContent = mv.some(m => m.date > getDateAujourdhui()) ? 'Après virement prévu : ' + fmt(
+    ((state.epargne && state.epargne.soldeDepart) || 0) + mv.reduce((s, m) => s + (['retrait','retraitdirect'].includes(m.type) ? -m.montant : m.montant), 0)) : '';
   const elInt = document.getElementById('ep-interets');
   if (elInt) {
     const i = mv.filter(m => m.type === 'interet').reduce((s,m) => s + m.montant, 0);
@@ -2250,6 +2253,17 @@ function getSoldeEpargne() {
   return depart + d - r + i - sd;
 }
 
+// 18/12/2026 : épargne qu'on peut vraiment retirer à cette date, c'est-à-dire le plus bas
+// niveau du compte à partir de là. L'argent promis à un virement programmé n'est pas libre.
+function getEpargneDisponible(date) {
+  const ref = getDateAujourdhui(), jour = date && date > ref ? date : ref;
+  const signe = m => ['depot','interet','externe'].includes(m.type) ? 1 : ['retrait','retraitdirect'].includes(m.type) ? -1 : 0;
+  const mv = getEpargneMouvements(), depart = (state.epargne && state.epargne.soldeDepart) || 0;
+  const niveau = j => depart + mv.filter(m => !m.date || m.date <= j).reduce((s, m) => s + signe(m) * m.montant, 0);
+  const jours = [jour, ...mv.map(m => m.date).filter(d => d && d > jour)];
+  return Math.max(0, Math.round(Math.min(...jours.map(niveau)) * 100) / 100);
+}
+
 async function ajouterEpargne(type) {
   const pref = type === 'retrait' ? 'ep-ret' : type === 'depot' ? 'ep-dep'
               : type === 'externe' ? 'ep-ext'
@@ -2260,8 +2274,8 @@ async function ajouterEpargne(type) {
   const date    = document.getElementById(pref + '-dt').value || getDateAujourdhui();
   if (!montant || montant <= 0) { alert('Entre un montant valide.'); return; }
   if (!state) { alert('Données non chargées.'); return; }
-  if ((type === 'retrait' || type === 'retraitdirect') && montant > getSoldeEpargne()) {
-    alert('Épargne insuffisante.\n\nSolde : ' + fmt(getSoldeEpargne()));
+  if ((type === 'retrait' || type === 'retraitdirect') && montant > getEpargneDisponible(date) + 0.005) {
+    alert('Épargne insuffisante.\n\nDisponible, virements programmés déduits : ' + fmt(getEpargneDisponible(date)));
     return;
   }
   setSyncStatus('loading','⏳ Sauvegarde...');
@@ -2795,6 +2809,7 @@ chargerDepuisFirebase();
       <div class="solde-ep">
         <div class="lbl">SOLDE DU COMPTE ÉPARGNE</div>
         <div class="val" id="ep-solde">—</div>
+        <div class="lbl" id="ep-apres"></div>
         <div class="lbl" id="ep-interets" style="margin-top:3px;"></div>
       </div>
 

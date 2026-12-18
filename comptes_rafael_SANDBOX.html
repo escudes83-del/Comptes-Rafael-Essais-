@@ -2271,6 +2271,17 @@ function getSoldeEpargneTotal() {
     - mv.filter(_epDebitDirect).reduce((s,m) => s + m.montant, 0);
 }
 
+// 18/12/2026 : épargne qu'on peut vraiment retirer à cette date, c'est-à-dire le plus bas
+// niveau du compte à partir de là. L'argent promis à un virement programmé n'est pas libre.
+function getEpargneDisponible(date) {
+  const ref = getDateRef(), jour = date && date > ref ? date : ref;
+  const signe = m => ['depot','interet','externe'].includes(m.type) ? 1 : ['retrait','retraitdirect'].includes(m.type) ? -1 : 0;
+  const mv = getEpargneMouvements(), depart = (state.epargne && state.epargne.soldeDepart) || 0;
+  const niveau = j => depart + mv.filter(m => !m.date || m.date <= j).reduce((s, m) => s + signe(m) * m.montant, 0);
+  const jours = [jour, ...mv.map(m => m.date).filter(d => d && d > jour)];
+  return Math.max(0, Math.round(Math.min(...jours.map(niveau)) * 100) / 100);
+}
+
 function getSoldeEpargneAPeriode(periodeKey) {
   const depart = (state.epargne && state.epargne.soldeDepart) || 0;
   const debut = getDateDebutPeriode(periodeKey);
@@ -3855,6 +3866,8 @@ function renderRappels() {
       <div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:.5px;">💰 ÉPARGNE<span class="aide-btn mini" onclick="event.stopPropagation();ouvrirAide('epargne')" title="Aide / Help">?</span></div>
       <div style="font-size:12px;font-weight:700;color:${soldeEpargne <= 0 ? 'var(--red)' : 'var(--text)'};margin-top:1px;">${fmt(soldeEpargne)}</div>
       ${_estFuture ? '<div style="font-size:9px;color:var(--muted);margin-top:1px;">projeté</div>' : ''}
+      ${!_estFuture && !_estPassee && getEpargneMouvements().some(m => m.date > getDateRef())
+        ? `<div id="epargneApresVirement" style="font-size:9px;color:var(--muted);margin-top:1px;">après virement prévu : ${fmt(getSoldeEpargneTotal())}</div>` : ''}
     </div>`;
   }
 
@@ -4114,6 +4127,9 @@ function ajouterMouvementEpargne() {
   const date = document.getElementById('epargneDate').value;
   if (!montant || montant <= 0) { alert('Entre un montant valide.'); return; }
   if (!date) { alert('Entre une date valide.'); return; }
+  const dispoEp = getEpargneDisponible(date);
+  if ((type === 'retrait' || type === 'retraitdirect') && montant > dispoEp + 0.005
+      && !confirm(`Épargne insuffisante.\n\nDisponible, virements programmés déduits : ${fmt(dispoEp)}\nMontant demandé : ${fmt(montant)}\n\nEnregistrer quand même ?`)) return;
   if (!state.epargne) state.epargne = { soldeDepart: 0, mouvements: [] };
   if (!state.epargne.mouvements) state.epargne.mouvements = [];
   const mouvementId = uid();
@@ -6371,7 +6387,7 @@ function saveDettePaiementCourant() {
     dateDebitProposee = `${d2.getFullYear()}-${String(d2.getMonth()+1).padStart(2,'0')}-01`;
   }
   // Option "depuis l'épargne" : disponible seulement si le solde d'épargne couvre le montant
-  const soldeEpargneActuel = getSoldeEpargne();
+  const soldeEpargneActuel = getEpargneDisponible(dateDebitProposee);
   const epargneApres = soldeEpargneActuel - montant;
   const epargneSuffisante = epargneApres >= 0;
 
@@ -6420,7 +6436,7 @@ function saveDettePaiementCourant() {
           <input type="radio" name="budgetChoix" value="epargne" id="choixEpargne" ${epargneSuffisante ? '' : 'disabled'}>
           <span>💰 Épargne</span>
         </div>
-        <div style="font-size:11px;color:var(--muted);">Solde : <b style="color:var(--green);">${fmt(soldeEpargneActuel)}</b></div>
+        <div style="font-size:11px;color:var(--muted);">Disponible : <b style="color:var(--green);">${fmt(soldeEpargneActuel)}</b></div>
         <div style="font-size:11px;">Après : <b style="color:${epargneApres < 0 ? 'var(--red)' : 'var(--green)'};">${fmt(epargneApres)}</b></div>
       </label>
     </div>
@@ -6555,9 +6571,9 @@ function confirmerExtra() {
     // Épargne). La dépense de remboursement ci-dessous redébite ce même montant.
     // Effet net sur le compte courant : 0$. Seule l'épargne diminue.
     if (choix === 'epargne') {
-      const soldeEp = getSoldeEpargne();
+      const soldeEp = getEpargneDisponible(dateSortie);
       if (montant > soldeEp) {
-        alert(`Épargne insuffisante.\n\nSolde épargne : ${fmt(soldeEp)}\nMontant demandé : ${fmt(montant)}`);
+        alert(`Épargne insuffisante.\n\nDisponible, virements programmés déduits : ${fmt(soldeEp)}\nMontant demandé : ${fmt(montant)}`);
         return;
       }
       if (!state.epargne) state.epargne = { soldeDepart: 0, mouvements: [] };

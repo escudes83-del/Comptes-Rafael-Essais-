@@ -369,6 +369,9 @@
   <div style="font-size:11px;color:#7eb8f7;letter-spacing:.5px;">SOLDE DU COMPTE AUJOURD'HUI</div>
   <div id="solde-val" style="font-size:30px;font-weight:800;color:#a8d0f5;font-family:ui-monospace,monospace;">—</div>
   <div id="solde-note" style="font-size:11px;color:#6b8bb5;margin-top:3px;"></div>
+  <span id="solde-btn-detail" onclick="resetSessionTimer();basculerDetailSolde()" style="display:inline-block;cursor:pointer;
+    border:1px solid #378add;border-radius:20px;color:#a8d0f5;font-size:12px;font-weight:700;padding:7px 16px;margin-top:10px;">🧮 Voir le calcul</span>
+  <div id="solde-detail" style="display:none;text-align:left;margin-top:12px;"></div>
 </div>
 <div id="banniereAlerte" style="display:none;cursor:pointer;margin-bottom:12px;
      background:linear-gradient(135deg,#5a1414,#8c2222);border:1.5px solid #e24b4a;
@@ -720,6 +723,9 @@ function mettreAJourUI() {
   periodeKey = getPeriodeCourante();
   budgetNourr = state.fixes?.budget_nourriture || 300;
   budgetPerso = state.fixes?.budget_perso || 200;
+  // 17/12/2026 : budget propre à cette période (reliquat, correction) publié par l'app principale.
+  const _bud = state.miniAppCtx && state.miniAppCtx.key === periodeKey && state.miniAppCtx.budgets;
+  if (_bud) { budgetNourr = _bud.nourriture; budgetPerso = _bud.perso; }
 
   const today = getDateAujourdhui();
   const [y,m,d] = today.split('-');
@@ -1514,7 +1520,7 @@ function getFraisEngagesAujourdhui() {
   if (!auto) return total;
 
   const deb = getDateDebutPeriodeMini();
-  const refD = new Date(ref);
+  const refD = new Date(ref + 'T00:00:00'); // heure locale : sinon le prélèvement du jour manquait
   const aSaisie = cle => _asArray(((state.fixesEntrees || {})[cle] || {})[periodeKey]).length > 0;
 
   // Gym : cycle de 14 jours. L'app principale publie les dates RÉELLES de la période
@@ -1574,6 +1580,96 @@ function getSoldeAujourdhui() {
   return val;
 }
 
+function _cents(n) { return Math.round(n * 100) / 100; }
+
+function getResteBudget() {
+  return Math.max(0, (budgetNourr + budgetPerso) - (_sommeEntrees('nourriture') + _sommeEntrees('perso')));
+}
+
+// Virement nécessaire pour finir la période à 100 $, tout le budget dépensé. Au cent près,
+// comme l'app principale (17/12/2026).
+function getVirementConseille(fin) {
+  return Math.max(0, Math.min(_cents(100 - fin + getResteBudget()), getEpargneMobilisable()));
+}
+
+// Épargne qu'on peut vraiment prendre : jamais celle déjà promise à un retrait saisi pour
+// plus tard. Plus bas niveau prévu, de la fin de cette période jusqu'au dernier mouvement.
+function getEpargneMobilisable() {
+  const mv = getEpargneMouvements().map(m => ({ p: m.date ? getPeriodeKeyPourDate(m.date) : '', v:
+    ['depot','interet','externe'].includes(m.type) ? m.montant : ['retrait','retraitdirect'].includes(m.type) ? -m.montant : 0 }));
+  const depart = (state.epargne && state.epargne.soldeDepart) || 0;
+  const cles = [periodeKey, ...mv.map(m => m.p).filter(p => p > periodeKey)];
+  return Math.max(0, _cents(Math.min(...cles.map(k => depart + mv.filter(m => m.p <= k).reduce((s, m) => s + m.v, 0)))));
+}
+
+// ============================================================
+//  DÉTAIL DU SOLDE — 17/12/2026
+//  Chaque ligne du calcul, avec sa date. Mêmes règles que getSoldeAujourdhui(),
+//  getFraisEngagesAujourdhui() et getSoldeFinPeriode().
+// ============================================================
+function getLignesSolde() {
+  const L = [], add = (date, nom, montant) => { if (montant) L.push({ date, nom, montant }); };
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  _asArray((state.entrees || {})[periodeKey]).forEach(e => {
+    if (['salaire','autre'].includes(e.type)) add(e.date, e.desc, e.montant);
+    else if (['nourriture','perso','exceptionnel'].includes(e.type) && !e.rembourse) add(e.date, e.desc || e.type, -e.montant);
+  });
+  _asArray((state.loyerEntrees || {})[periodeKey]).forEach(e => add(e.date, e.desc || 'Loyer', -e.montant));
+  getSanteEntrees().forEach(e => add(e.date, e.desc || 'Santé', e.sens === 'remboursement' ? e.montant : -e.montant));
+  const ctx = state.miniAppCtx || {}, auto = ctx.key === periodeKey && ctx.fraisAuto || null;
+  const jd = ctx.joursDebit || { gym1:23, gym2:7, fido:29, netflix:25, metro:1 };
+  const deb = getDateDebutPeriodeMini();
+  const jour = (cle, dec) => iso(_dateDebit(deb.getFullYear(), deb.getMonth() + dec, jd[cle]));
+  const noms = { metro:'Métro', gym:'Gym', fido:'Fido', netflix:'Netflix', electricite:'Électricité', assurance:'Assurance', bixi:'Bixi' };
+  Object.keys(noms).forEach(cle => {
+    const manuel = _asArray(((state.fixesEntrees || {})[cle] || {})[periodeKey]);
+    if (manuel.length) { manuel.forEach(e => add(e.date, noms[cle], -e.montant)); return; }
+    if (!auto || !auto[cle]) return;
+    if (cle === 'gym') {
+      const gd = ctx.gymDates || [];
+      if (gd.length) gd.forEach((d, i) => add(d, 'Gym', -((ctx.gymMontants && typeof ctx.gymMontants[i] === 'number') ? ctx.gymMontants[i] : (ctx.gymUnitaire || auto.gym / gd.length))));
+      else { add(jour('gym1', 0), 'Gym', -auto.gym / 2); add(jour('gym2', 1), 'Gym', -auto.gym / 2); }
+    } else {
+      add(cle === 'metro' ? jour('metro', 1) : (cle === 'fido' || cle === 'netflix') ? jour(cle, 0) : iso(deb), noms[cle], -auto[cle]);
+    }
+  });
+  getEpargneMouvements().filter(m => !m._linkedEntreeId && getPeriodeKeyPourDate(m.date) === periodeKey).forEach(m => {
+    if (m.type === 'depot') add(m.date, 'Dépôt épargne', -m.montant);
+    if (m.type === 'retrait') add(m.date, 'Retrait épargne', m.montant);
+  });
+  return L.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function basculerDetailSolde() {
+  const box = document.getElementById('solde-detail'), btn = document.getElementById('solde-btn-detail');
+  if (box.style.display !== 'none') { box.style.display = 'none'; btn.textContent = '🧮 Voir le calcul'; return; }
+  const total = getSoldeAujourdhui(), fin = getSoldeFinPeriode();
+  if (total === null || fin === null) return;
+  clearTimeout(window._soldeTimer);   // ne pas refermer pendant la lecture
+  const ref = getDateAujourdhui(), debut = state.miniAppCtx.debut, L = getLignesSolde();
+  const faites = L.filter(l => l.date <= ref), avenir = L.filter(l => l.date > ref);
+  const somme = a => a.reduce((s, l) => s + l.montant, 0);
+  const ajust = getRattrapAjust();
+  const ecart = _cents(total - debut - ajust - somme(faites)), ecartFin = _cents(fin - total - somme(avenir));
+  const txt = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const signe = m => (m < 0 ? '− ' : '+ ') + fmt(Math.abs(m));
+  const rang = (nom, val, st) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(126,184,247,.18);font-size:13px;color:#c9dcf0;${st || ''}"><span>${nom}</span><b style="white-space:nowrap;">${val}</b></div>`;
+  const rangs = a => a.map(l => rang(`<span style="color:#6b8bb5;">${fmtDateCourt(l.date)}</span> ${txt(l.nom)}`, signe(l.montant), l.montant > 0 ? 'color:#5dcaa5;' : '')).join('');
+  const reste = getResteBudget(), vir = getVirementConseille(fin);
+  const fort = 'font-size:15px;color:#a8d0f5;';
+  box.innerHTML = rang('Solde de départ', fmt(debut))
+    + (ajust ? rang('Corrections de la période précédente', signe(ajust)) : '')
+    + rangs(faites) + (ecart ? rang('Écart', signe(ecart), 'color:#e8c07a;') : '')
+    + rang('= Solde aujourd\'hui', fmt(total), fort)
+    + `<div style="font-size:11px;font-weight:700;color:#7eb8f7;margin:14px 0 2px;">D'ICI LA FIN DE LA PÉRIODE</div>`
+    + rangs(avenir) + (ecartFin ? rang('Écart', signe(ecartFin), 'color:#e8c07a;') : '')
+    + rang('Budget nourriture + perso restant', signe(-reste))
+    + (vir > 0 ? rang('Virement à faire depuis l\'épargne', signe(vir), 'color:#e8c07a;') : '')
+    + rang('= Fin de période prévue', fmt(_cents(fin - reste + vir)), fort);
+  box.style.display = 'block';
+  btn.textContent = '▲ Masquer le calcul';
+}
+
 function basculerSolde() {
   const box = document.getElementById('solde-box');
   if (!box) return;
@@ -1585,6 +1681,9 @@ function basculerSolde() {
     ? "Ouvre l'application principale une fois pour activer le calcul."
     : "À comparer avec ton relevé bancaire";
   box.style.display = 'block';
+  document.getElementById('solde-detail').style.display = 'none';
+  document.getElementById('solde-btn-detail').textContent = '🧮 Voir le calcul';
+  document.getElementById('solde-btn-detail').style.display = (v === null) ? 'none' : 'inline-block';
   // Se referme tout seul au bout de 20 s
   clearTimeout(window._soldeTimer);
   window._soldeTimer = setTimeout(() => { box.style.display = 'none'; }, 20000);
@@ -1625,18 +1724,19 @@ function renderAlerteVirement() {
   const box = document.getElementById('alerte-contenu');
   if (!tab || !box) return;
   const fin = getSoldeFinPeriode();
-  const epargne = getSoldeEpargne();
+  const epargne = getEpargneMobilisable();
   // Comme dans l'app principale : le virement conseillé couvre le budget nourriture +
   // perso encore disponible, puisqu'il a vocation à être dépensé — et le déclencheur
   // suit la même règle, sans quoi une période pouvait plonger sans aucune alerte.
   const resteBudget = (fin === null) ? 0 : Math.max(0, (budgetNourr + budgetPerso)
     - (_sommeEntrees('nourriture') + _sommeEntrees('perso')));
-  const besoinEngage = (fin === null) ? 0 : Math.ceil(100 - fin);
+  const besoinEngage = (fin === null) ? 0 : _cents(100 - fin);
   const montant = (fin === null) ? 0
-                : Math.min(Math.ceil(100 - fin + resteBudget), epargne);
+                : getVirementConseille(fin);
   // Seuil de 10 $ : en dessous, l'alerte devient du bruit (elle a proposé « virer 1,00 $ »
   // le 02/11/2026, après un virement volontairement arrondi).
-  if (fin === null || (fin - resteBudget) >= 100 || epargne <= 0 || montant < 10) {
+  const besoin = (fin === null) ? 0 : _cents(100 - fin + resteBudget);
+  if (fin === null || besoin < 10) {
     tab.style.display = 'none';
     if (document.getElementById('grp-alerte').style.display !== 'none') fermerDrawer();
     return;
@@ -1663,7 +1763,10 @@ function renderAlerteVirement() {
 
   tab.style.display = 'block';
   const banTxt = document.getElementById('ban-txt');
-  if (banTxt) banTxt.textContent = `Virer ${fmt(montant)} — ${aVenir ? 'le ' + libDate : 'maintenant'}`;
+  if (banTxt) banTxt.textContent = montant > 0
+    ? `Virer ${fmt(montant)} — ${aVenir ? 'le ' + libDate : 'maintenant'}`
+    : `Il manquera ${fmt(besoin)} — épargne non disponible`;
+  const manque = _cents(besoin - montant);
   box.innerHTML = `
     <div style="background:#2d0b0b;border:1px solid #7a1e1e;border-radius:14px;padding:14px;margin-bottom:12px;">
       <div style="font-size:12px;color:#e8b0b0;line-height:1.55;">
@@ -1671,8 +1774,8 @@ function renderAlerteVirement() {
         <b style="color:#e24b4a;">${fmt(fin)}</b>${resteBudget > 0
           ? `, et à <b style="color:#e24b4a;">${fmt(fin - resteBudget)}</b> si les
              <b>${fmt(resteBudget)}</b> de budget restant sont dépensés.
-             <br><span style="color:#8fa6bd;">${fmt(besoinEngage)} suffiraient pour couvrir
-             le seul engagé.</span>` : '.'}
+             ${besoinEngage > 0 ? `<br><span style="color:#8fa6bd;">${fmt(besoinEngage)} suffiraient pour couvrir
+             le seul engagé.</span>` : ''}` : '.'}
       </div>
       <div style="text-align:center;margin:14px 0 6px;">
         <div style="font-size:11px;color:#8fa6bd;letter-spacing:.5px;">VIRER DE L'ÉPARGNE</div>
@@ -1688,7 +1791,9 @@ function renderAlerteVirement() {
         Ce montant est le minimum pour finir la période au-dessus de 100 $ — il change
         tout seul si les dépenses évoluent.
       </div>
-      <button class="f-btn vert2" style="width:100%;margin-top:14px;padding:13px;font-size:14px;"
+      ${manque > 0 ? `<div style="font-size:12px;color:#e24b4a;font-weight:700;margin-top:10px;line-height:1.5;">
+        Il manquera ${fmt(manque)} : le reste de l'épargne est vide ou déjà réservé à un virement prévu.</div>` : ''}
+      <button class="f-btn vert2" style="${montant > 0 ? '' : 'display:none;'}width:100%;margin-top:14px;padding:13px;font-size:14px;"
         onclick="resetSessionTimer();virerDepuisAlerte(${montant},'${dateV || ''}')">
         ⬆️ Faire le virement de ${fmt(montant)}</button>
     </div>`;

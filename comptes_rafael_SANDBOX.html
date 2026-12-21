@@ -1185,83 +1185,6 @@ input, textarea, select { cursor: text; }
 * { cursor: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICA8cG9seWdvbiBwb2ludHM9IjIsMiAyLDI0IDgsMTggMTIsMjcgMTYsMjUgMTIsMTYgMjAsMTYiIGZpbGw9IiMxYTFhMmUiIHN0cm9rZT0iI2U4Yzg3YSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8ZWxsaXBzZSBjeD0iMjkiIGN5PSIyNSIgcng9IjUuNSIgcnk9IjYuNSIgZmlsbD0iI2M4OTAzYSIvPgogIDxlbGxpcHNlIGN4PSIyMiIgY3k9IjIwIiByeD0iMy41IiByeT0iNCIgZmlsbD0iI2M4OTAzYSIvPgogIDxlbGxpcHNlIGN4PSIyOSIgY3k9IjE3IiByeD0iMy41IiByeT0iNCIgZmlsbD0iI2M4OTAzYSIvPgogIDxlbGxpcHNlIGN4PSIzNiIgY3k9IjIwIiByeD0iMy41IiByeT0iNCIgZmlsbD0iI2M4OTAzYSIvPgogIDxlbGxpcHNlIGN4PSIzNiIgY3k9IjI4IiByeD0iMi44IiByeT0iMy41IiBmaWxsPSIjYzg5MDNhIi8+Cjwvc3ZnPg==') 2 2, auto; }
 input, textarea, select { cursor: text; }
 
-
-/* ==================================================================
-   AFFICHAGE TÉLÉPHONE — 25/11/2026
-   v2 n'avait aucune règle responsive : conçu pour un grand écran, il
-   débordait de partout sur un cellulaire. Tout se joue ici, en CSS pur :
-   aucune ligne de calcul n'est touchée, donc aucun risque pour les données.
-   Au-dessus de 820 px, l'affichage d'origine est strictement inchangé.
-   ================================================================== */
-@media (max-width: 820px) {
-
-  /* ---- Cadre général ---- */
-  .main { padding: 12px 10px; }
-  .app-footer { padding: 10px; font-size: 10px; }
-
-  /* L'en-tête cesse d'être collé en haut : sur un écran étroit il passe sur
-     plusieurs lignes, et sa hauteur variable décalait la rangée de pilules,
-     positionnée à 95 px fixes. C'est désormais la rangée de pilules qui reste
-     visible — c'est elle qui sert de navigation et qui porte les soldes. */
-  .app-header { position: static; padding: 10px 12px; gap: 10px; flex-wrap: wrap; }
-  .app-header h1 { font-size: 15px; }
-  .header-right { margin-left: 0; width: 100%; gap: 6px; }
-  /* La colonne de six boutons devient une rangée qui s'enroule. */
-  .header-right > div { flex-direction: row !important; flex-wrap: wrap; gap: 6px !important; }
-
-  #pills-sticky-wrap { top: 0 !important; padding: 4px 0; }
-  /* Aucune gouttiere : le libelle colle a gauche doit partir de x=0, sinon les
-     pilules qui defilent apparaissent dans l'espace laisse a sa gauche. */
-  #pills-sticky-wrap > div { padding: 0 !important; max-width: 100% !important; }
-
-  /* ---- Pilules de période ----
-     Les pilules sont en flex-shrink:1 avec min-width:0 : sur un grand écran elles
-     se partagent la largeur disponible, ce qui est le bon comportement. Sur un
-     téléphone, douze périodes les écrasaient à 26 px, illisibles et superposées.
-     On leur donne donc une largeur ferme et on laisse la rangée déborder : le
-     conteneur #pills-scroll-wrap, déjà en overflow-x:auto, prend le relais et on
-     fait défiler les mois horizontalement. */
-  .timeline-year-pill { width: 96px; min-width: 96px; max-width: 96px; padding: 6px 4px; }
-  #pills2026grid, #pills2027grid {
-    grid-template-columns: 62px max-content !important;
-    width: max-content;
-  }
-  .tl-pills { flex-wrap: nowrap !important; }
-  .pill { flex: 0 0 88px !important; min-width: 88px !important; max-width: 88px !important; }
-  /* Le libellé de ligne reste collé à gauche pendant qu'on fait défiler les mois,
-     sinon on ne sait plus si on lit le réel, la prévi ou le dispo. */
-  .tl-label {
-    position: sticky; left: 0; z-index: 3;
-    background: var(--bg); font-size: 9px; padding: 4px 3px 4px 7px; margin-left: 0;
-  }
-
-  /* ---- Cartes : une colonne ----
-     Les cartes Logement et Santé portent un min-width de 200 et 230 px écrit
-     directement dans leur attribut style : c'est ce qui faisait déborder la page
-     de 39 px sur un écran de 390. Seul !important peut l'annuler. */
-  .fixes-grid > * { min-width: 0 !important; }
-  .vm-row-credits, .vm-row-debits { grid-template-columns: 1fr; }
-  .fixes-grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 6px; }
-  .sim-grid { grid-template-columns: 1fr; }
-
-  /* ---- Fenêtres : quasi plein écran, bien plus confortable au pouce ---- */
-  .modal-overlay { padding: 8px; align-items: flex-start; }
-  .modal { width: 100%; max-width: 100%; max-height: 92vh; padding: 16px; margin-top: 8px; }
-
-  /* ---- Zones tactiles ----
-     iOS agrandit la page dès qu'on touche un champ dont le texte fait moins de
-     16 px — et presque tous les champs de v2 sont à 10 ou 11 px. On force donc
-     16 px à la saisie, quitte à ce que les rangées s'enroulent sur deux lignes. */
-  input, select, textarea { font-size: 16px !important; min-height: 34px; }
-  input[type="date"] { min-width: 132px; }
-  button { min-height: 34px; }
-  /* Les petits « ? » d'aide restent discrets. */
-  .aide-btn { min-height: 0; }
-
-  /* ---- Tableaux : défilement horizontal plutôt que débordement ---- */
-  table { min-width: 720px; }
-}
-
 </style>
 
 </head>
@@ -1363,7 +1286,7 @@ input, textarea, select { cursor: text; }
         <div class="tl-pills" id="pills2026row0" style="gap:0;flex-wrap:nowrap;"></div>
         <div id="pills2026reelLabel" class="tl-label green"><b>réel</b>jour J</div>
         <div class="tl-pills" id="pills2026row1" style="gap:0;flex-wrap:nowrap;"></div>
-        <div id="pills2026previLabel" class="tl-label blue" style="cursor:pointer;" onclick="ouvrirProjection()" title="📈 Voir le détail du calcul"><b>prévi. 📈</b>fin pér.</div>
+        <div id="pills2026previLabel" class="tl-label blue" style="cursor:pointer;" onclick="ouvrirProjection()" title="📈 Modifier la projection"><b>prévi. 📈</b>fin pér.</div>
         <div class="tl-pills" id="pills2026row2" style="gap:0;flex-wrap:nowrap;"></div>
         <div id="pills2026dispoLabel" class="tl-label" style="border-color:rgba(62,207,142,.3);background:rgba(62,207,142,.05);"><b style="color:var(--green);">dispo</b><span style="font-size:8px;color:var(--muted);">ce mois</span></div>
         <div class="tl-pills" id="pills2026row3" style="gap:0;flex-wrap:nowrap;"></div>
@@ -1985,20 +1908,34 @@ function amorcerSandbox() {
   if (!SANDBOX) return;
   if (localStorage.getItem(STORAGE_KEY)) return;   // saisies existantes preservees
   const reel = localStorage.getItem(STORAGE_KEY_REEL);
-  if (!reel) return;
-  // Horodatage remis à zéro : cet amorçage est un point de départ local, il ne doit
-  // jamais l'emporter sur un bac à sable déjà synchronisé depuis un autre appareil.
-  try {
-    const s = JSON.parse(reel);
-    s._savedAt = 0;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-  } catch(e) { localStorage.setItem(STORAGE_KEY, reel); }
+  if (reel) localStorage.setItem(STORAGE_KEY, reel);
 }
 function rechargerDepuisReel() {
+  // 21/12/2026 — L'ancienne version écrivait le localStorage puis rechargeait la page.
+  // Problème : tant que le rechargement n'avait pas eu lieu, cette page — ou une autre
+  // page sandbox restée ouverte — gardait l'ancien état EN MÉMOIRE et le réécrivait
+  // par-dessus au premier enregistrement. La copie était donc écrasée avant d'être lue,
+  // et le bouton semblait ne rien faire.
+  // On procède désormais comme l'import JSON : on remplace l'état en mémoire, puis on
+  // écrit, puis on redessine. Plus aucun rechargement, donc plus aucune fenêtre de course.
   const reel = localStorage.getItem(STORAGE_KEY_REEL);
   if (!reel) { alert("Aucune donnée réelle trouvée sur cet appareil."); return; }
+  let data;
+  try { data = JSON.parse(reel); }
+  catch (e) { alert("La copie des données réelles est illisible : " + e.message); return; }
+  if (!data || typeof data !== 'object' || !data.entrees) {
+    alert("La copie des données réelles ne ressemble pas à une sauvegarde valide."); return;
+  }
   if (!confirm("Recharger les données réelles ?\n\n⚠️ Tout ce que tu as saisi dans le bac à sable sera REMPLACÉ.")) return;
-  localStorage.setItem(STORAGE_KEY, reel); location.reload();
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  state = loadState();            // relit et complète les champs manquants
+  state._savedAt = Date.now();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+
+  const d = data._savedAt ? new Date(data._savedAt).toLocaleString('fr-CA') : 'date inconnue';
+  alert("Données réelles rechargées.\n\nCopie de v2 du " + d + ".");
 }
 function viderSandbox() {
   if (!confirm("Vider complètement le bac à sable ?")) return;
@@ -2217,32 +2154,46 @@ function getSoldeJourJActuel() {
 // Projection : pour chaque période à venir, simule un maintien du compte courant à au moins
 // 100$ en puisant dans l'épargne au besoin, et indique jusqu'à quand c'est possible.
 function calculerProjectionEpargne() {
-  // 17/12/2026 : lit la simulation (2e ligne de bulles), période en cours comprise.
-  const sim = calculerSimulation();
+  const soldes = calculerSoldes();
+  const curIdx = getCurrentPeriodeIndex();
+  const curKey = PERIODES[curIdx]?.key;
+  // Point de départ : le "fin" de la période en cours calculé comme les autres (période
+  // entièrement écoulée), pour rester cohérent avec le reste de la projection — plutôt que le
+  // Solde Jour J réel, qui varie d'un jour à l'autre selon les dates de prélèvement déjà passées.
+  let soldeSimule = curKey ? soldes[curKey].fin : getSoldeJourJActuel();
+  let epargneRestante = getSoldeEpargne();
   const resultats = [];
-  for (const p of PERIODES) {
-    const d = sim[p.key];
-    if (!d.simulee) continue;
-    const epuise = d.manque > 0;
+  let epuisementAtteint = false;
+
+  for (let idx = curIdx + 1; idx < PERIODES.length; idx++) {
+    const p = PERIODES[idx];
+    const s = soldes[p.key];
+    if (!s) continue;
+    const delta = s.fin - s.debut;
+    soldeSimule += delta;
+    const soldeSansAide = soldeSimule;
+    let montantPuise = 0;
+    if (soldeSimule < 100 && !epuisementAtteint) {
+      const besoin = 100 - soldeSimule;
+      if (epargneRestante >= besoin) {
+        montantPuise = besoin;
+        epargneRestante -= besoin;
+        soldeSimule = 100;
+      } else {
+        montantPuise = epargneRestante;
+        soldeSimule += epargneRestante;
+        epargneRestante = 0;
+        epuisementAtteint = true;
+      }
+    }
     resultats.push({
-      periode: p.key, label: p.label, annee: p.annee, soldeSansAide: d.avant, montantPuise: d.virement,
-      soldeApres: d.fin, epargneRestante: d.epargne, epuise
+      periode: p.key, label: p.label, annee: p.annee, soldeSansAide, montantPuise,
+      soldeApres: soldeSimule, epargneRestante, epuise: epuisementAtteint
     });
-    if (epuise) break;
+    if (epuisementAtteint) break;
   }
   return resultats;
 }
-
-// Mouvements qui CREDITENT l'epargne sans toucher au compte courant : les interets,
-// et depuis le 10/10/2026 les depots directs (un cheque encaisse droit sur l'epargne).
-// Les deux s'ajoutent au solde ; seuls les interets comptent dans les interets percus.
-function _epCreditDirect(m) { return m.type === 'interet' || m.type === 'externe'; }
-
-// Symétrique du dépôt direct — 03/11/2026 : une somme qui SORT de l'épargne sans
-// passer par le compte courant. Typiquement des frais bancaires prélevés directement
-// sur le compte d'épargne. Comme les intérêts et les dépôts directs, aucune écriture
-// n'est créée dans les comptes : le compte courant n'est pas concerné.
-function _epDebitDirect(m) { return m.type === 'retraitdirect'; }
 
 // Solde de l'épargne AUJOURD'HUI : les mouvements datés dans le futur ne sont pas
 // encore comptés, exactement comme pour le compte courant. Avant, un retrait programmé
@@ -2253,9 +2204,8 @@ function getSoldeEpargne() {
   const mouvements = getEpargneMouvements().filter(m => !m.date || m.date <= ref);
   const depots = mouvements.filter(m => m.type === 'depot').reduce((s, m) => s + m.montant, 0);
   const retraits = mouvements.filter(m => m.type === 'retrait').reduce((s, m) => s + m.montant, 0);
-  const interets = mouvements.filter(_epCreditDirect).reduce((s, m) => s + m.montant, 0);
-  const sorties  = mouvements.filter(_epDebitDirect).reduce((s, m) => s + m.montant, 0);
-  return depart + depots - retraits + interets - sorties;
+  const interets = mouvements.filter(m => m.type === 'interet').reduce((s, m) => s + m.montant, 0);
+  return depart + depots - retraits + interets;
 }
 
 // Solde épargne tel qu'il était (ou sera) à la fin de la période donnée — pour affichage
@@ -2267,19 +2217,7 @@ function getSoldeEpargneTotal() {
   return depart
     + mv.filter(m => m.type === 'depot').reduce((s,m) => s + m.montant, 0)
     - mv.filter(m => m.type === 'retrait').reduce((s,m) => s + m.montant, 0)
-    + mv.filter(_epCreditDirect).reduce((s,m) => s + m.montant, 0)
-    - mv.filter(_epDebitDirect).reduce((s,m) => s + m.montant, 0);
-}
-
-// 18/12/2026 : épargne qu'on peut vraiment retirer à cette date, c'est-à-dire le plus bas
-// niveau du compte à partir de là. L'argent promis à un virement programmé n'est pas libre.
-function getEpargneDisponible(date) {
-  const ref = getDateRef(), jour = date && date > ref ? date : ref;
-  const signe = m => ['depot','interet','externe'].includes(m.type) ? 1 : ['retrait','retraitdirect'].includes(m.type) ? -1 : 0;
-  const mv = getEpargneMouvements(), depart = (state.epargne && state.epargne.soldeDepart) || 0;
-  const niveau = j => depart + mv.filter(m => !m.date || m.date <= j).reduce((s, m) => s + signe(m) * m.montant, 0);
-  const jours = [jour, ...mv.map(m => m.date).filter(d => d && d > jour)];
-  return Math.max(0, Math.round(Math.min(...jours.map(niveau)) * 100) / 100);
+    + mv.filter(m => m.type === 'interet').reduce((s,m) => s + m.montant, 0);
 }
 
 function getSoldeEpargneAPeriode(periodeKey) {
@@ -2290,9 +2228,8 @@ function getSoldeEpargneAPeriode(periodeKey) {
   const mouvements = getEpargneMouvements().filter(m => new Date(m.date + 'T00:00:00') <= finPeriode);
   const depots = mouvements.filter(m => m.type === 'depot').reduce((s, m) => s + m.montant, 0);
   const retraits = mouvements.filter(m => m.type === 'retrait').reduce((s, m) => s + m.montant, 0);
-  const interets = mouvements.filter(_epCreditDirect).reduce((s, m) => s + m.montant, 0);
-  const sorties  = mouvements.filter(_epDebitDirect).reduce((s, m) => s + m.montant, 0);
-  return depart + depots - retraits + interets - sorties;
+  const interets = mouvements.filter(m => m.type === 'interet').reduce((s, m) => s + m.montant, 0);
+  return depart + depots - retraits + interets;
 }
 
 function getTotalInteretsEpargne() {
@@ -2388,11 +2325,8 @@ function getGymAuto(key) {
     '2026-06': 40.80,
     '2026-07': 40.80,
   };
-  // Périodes janvier→juillet 2026 : rapprochées avec la banque, on ne les bouge pas.
   if (hist[key] !== undefined) return hist[key];
-  // Ensuite : la somme des prélèvements de la période — prévus par le cycle, ou corrigés
-  // un à un quand la banque a débité autrement.
-  return getGymPrelevementsPeriode(key).reduce((s,p) => s + p.montant, 0);
+  return state.fixes.gym;
 }
 
 function getNetflixPeriode(key) {
@@ -2530,11 +2464,14 @@ function getFraisFixesEngagesAvant(periodeKey, dateRef) {
   const p = PERIODES.find(x => x.key === periodeKey);
   if (p) {
     const debutPeriode = new Date(p.anneeDebut, p.moisDebut - 1, 16);
+    // Gym réellement prélevé le 23 du 1er mois et le 7 du 2e mois de la période (observé sur le relevé)
+    const gymDate1 = dateDebit(debutPeriode.getFullYear(), debutPeriode.getMonth(), getJourDebit('gym1'));
+    const gymDate2 = dateDebit(debutPeriode.getFullYear(), debutPeriode.getMonth() + 1, getJourDebit('gym2'));
     const ref = _dateLocale(dateRef);
-    // Gym : on compte les prélèvements du cycle déjà passés à la date de référence.
+    // Gym : 1 prélèvement par demi-période (23 puis 7 du mois suivant)
     if (!hasFixeEntrees('gym', periodeKey)) {
-      total += getGymPrelevementsPeriode(periodeKey)
-                 .filter(p => p.date <= ref).reduce((s,p) => s + p.montant, 0);
+      if (gymDate1 <= ref) total += state.fixes.gym / 2;
+      if (gymDate2 <= ref) total += state.fixes.gym / 2;
     }
     // Fido : réellement prélevé le 29 du 1er mois de la période (observé sur le relevé)
     if (!hasFixeEntrees('fido', periodeKey) && state.fixes.fido > 0) {
@@ -2579,19 +2516,6 @@ function getSommeEntrees(key, type) {
     .reduce((s,e) => s+e.montant, 0);
 }
 
-// Budget nourriture + perso encore disponible sur la période EN COURS — 01/11/2026.
-// Règle retenue avec PY : le virement conseillé part du principe que le budget restant
-// sera dépensé en entier. Ce qui ne le sera pas reste simplement sur le compte courant
-// et allegera le virement de la période suivante — rien n'est perdu.
-// Uniquement la période en cours : pour les suivantes, calculerSoldes() projette déjà
-// le budget complet, le recompter ici le doublerait.
-function getResteBudgetPeriode(key) {
-  if (!key || key !== PERIODES[getCurrentPeriodeIndex()]?.key) return 0;
-  const budget = getBudgetNourriturePourPeriode(key) + getBudgetPersoPourPeriode(key);
-  const depense = getSommeEntreesAll(key, 'nourriture') + getSommeEntreesAll(key, 'perso');
-  return Math.max(0, budget - depense);
-}
-
 function getSommeEntreesAll(key, type) {
   return getEntreesPeriode(key)
     .filter(e => e.type === type)
@@ -2609,6 +2533,17 @@ function getDateDebutPeriode(periodeKey) {
 // Montant "attendu" au rythme de la période : budget total × (jours écoulés / jours total de la
 // période), sans marge de tolérance — un dépassement de ce montant déclenche l'alerte.
 // Si le lendemain rien n'est dépensé, le rythme moyen redescend automatiquement.
+function getMontantAttenduPourPeriode(budgetTotal, periodeKey, dateRefStr) {
+  const debut = getDateDebutPeriode(periodeKey);
+  if (!debut) return budgetTotal;
+  const fin = new Date(debut.getFullYear(), debut.getMonth() + 1, 15);
+  const ref = new Date(dateRefStr + 'T00:00:00');
+  const joursTotal = Math.round((fin - debut) / 86400000) + 1;
+  let joursEcoules = Math.round((ref - debut) / 86400000) + 1;
+  joursEcoules = Math.max(0, Math.min(joursEcoules, joursTotal));
+  return budgetTotal * (joursEcoules / joursTotal);
+}
+
 function getBudgetHistoriquePourPeriode(type, periodeKey) {
   const valeurActuelle = type === 'nourriture' ? state.fixes.budget_nourriture : state.fixes.budget_perso;
   const hist = (state.budgetHistorique && state.budgetHistorique[type]) || [];
@@ -2683,10 +2618,6 @@ function publierContexteMiniApp(soldes) {
       joursDebit: { gym1: getJourDebit('gym1'), gym2: getJourDebit('gym2'),
                     fido: getJourDebit('fido'), netflix: getJourDebit('netflix'),
                     metro: getJourDebit('metro') },
-      // Dates réelles du cycle gym pour la période : la mini-app n'a plus à les deviner.
-      gymDates: getGymPrelevementsPeriode(key).map(p => _gymCle(p.date)),
-      gymMontants: getGymPrelevementsPeriode(key).map(p => p.montant),
-      gymUnitaire: getGymMontantUnitaire(),
       fraisAuto: {
         gym:         getGymAuto(key),
         netflix:     getNetflixAuto(key),
@@ -2696,7 +2627,6 @@ function publierContexteMiniApp(soldes) {
         electricite: getElectriciteAuto(key),
         assurance:   getAssuranceAuto(key),
       },
-      budgets: { nourriture: getBudgetNourriturePourPeriode(key), perso: getBudgetPersoPourPeriode(key) },
       detteRestante: getDetteRestante(),
       detteAnnulee: !!state.detteAnnulee,
       maj: getDateRef()
@@ -2712,44 +2642,10 @@ function publierContexteMiniApp(soldes) {
   return false;
 }
 
-// 17/12/2026 : les anciens réglages (loyer, Bixi, salaire supposés) ne servent plus, la
-// simulation lit les vraies saisies. Le clic montre donc le détail du calcul.
-// Lignes composant chaque total de la simulation — 17/12/2026. Mêmes règles que calculerSoldes().
-function getDetailSimulation(key) {
-  const D = { revenus: [], epargne: [], fixes: [], exceptionnel: [], nourriture: [], perso: [] };
-  const add = (cat, date, nom, montant) => { if (montant) D[cat].push({ date, nom, montant }); };
-  getEntreesPeriode(key).forEach(e => {
-    if (['salaire','autre'].includes(e.type)) {
-      if (!e.rembourse) add(getMouvementLie(e) ? 'epargne' : 'revenus', e.date, e.desc, e.montant);
-    } else if (D[e.type]) add(e.type, e.date, e.desc, e.montant);
-  });
-  getEpargneMouvementsPeriode(key).filter(m => !m._linkedEntreeId).forEach(m => {
-    if (m.type === 'retrait') add('epargne', m.date, m.desc || 'Retrait épargne', m.montant);
-    if (m.type === 'depot') add('exceptionnel', m.date, m.desc || 'Dépôt épargne', m.montant);
-  });
-  ((state.loyerEntrees || {})[key] || []).forEach(e => add('fixes', e.date, e.desc || 'Loyer', e.montant));
-  getSanteEntrees(key).forEach(e => add('fixes', e.date, 'Santé · ' + e.desc, e.sens === 'remboursement' ? -e.montant : e.montant));
-  const deb = getDateDebutPeriode(key), f = getFixesTotauxPeriode(key);
-  const jour = (k, decalage) => _gymCle(dateDebit(deb.getFullYear(), deb.getMonth() + decalage, getJourDebit(k)));
-  [['metro','Métro'],['gym','Gym'],['fido','Fido'],['netflix','Netflix'],['electricite','Électricité'],['assurance','Assurance'],['bixi','Bixi']].forEach(([k, nom]) => {
-    const prel = k === 'gym' ? getGymPrelevementsPeriode(key) : [];
-    if (hasFixeEntrees(k, key)) {
-      getFixeEntreesPeriode(k, key).forEach(e => add('fixes', e.date, nom + (e.desc && e.desc.toLowerCase() !== nom.toLowerCase() ? ' · ' + e.desc : ''), e.montant));
-    } else if (prel.length && Math.abs(prel.reduce((x, g) => x + g.montant, 0) - f.gym) < 0.005) {
-      prel.forEach(g => add('fixes', _gymCle(g.date), nom, g.montant));
-    } else {
-      add('fixes', k === 'metro' ? jour(k, 1) : (k === 'fido' || k === 'netflix') ? jour(k, 0) : '', nom, f[k]);
-    }
-  });
-  Object.values(D).forEach(a => a.sort((x, y) => (x.date || '').localeCompare(y.date || '')));
-  return D;
-}
-
 function ouvrirProjection(keyClique) {
-  const key = keyClique || selectedMois || PERIODES[getCurrentPeriodeIndex()].key;
-  const p = PERIODES[getPeriodeIndex(key)];
-  const d = calculerSimulation()[key];
-  if (!p || !d) return;
+  const r  = getProjRef();
+  const sc = state.scenarioSalaire || {};
+  const dPaie = getDerniereDatePaie();
   let ov = document.getElementById('modalProjection');
   if (!ov) {
     ov = document.createElement('div');
@@ -2757,45 +2653,105 @@ function ouvrirProjection(keyClique) {
     ov.className = 'modal-overlay';
     document.body.appendChild(ov);
   }
-  const ligne = (nom, val, style) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:13px;${style || ''}"><span>${nom}</span><b style="white-space:nowrap;">${val}</b></div>`;
-  let corps;
-  {
-    const D = getDetailSimulation(key), ref = getDateRef();
-    const somme = l => l.reduce((x, e) => x + e.montant, 0);
-    const txt = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const sous = (nom, val, style) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:3px 0 3px 14px;font-size:12px;color:var(--muted);${style || ''}"><span>${nom}</span><span style="white-space:nowrap;">${val}</span></div>`;
-    const liste = l => l.map(e => sous((e.date ? `${e.date.slice(8)}/${e.date.slice(5, 7)} ` : '')
-      + `<span style="color:var(--text);">${txt(e.nom)}</span>` + (e.date > ref ? ' <span title="Date à venir">⏳</span>' : ''), fmt(e.montant))).join('');
-    const titre = 'margin-top:8px;';
-    const budgetN = getBudgetNourriturePourPeriode(key), budgetP = getBudgetPersoPourPeriode(key);
-    const poste = (nom, l, budget) => sous(`<b style="color:var(--text);">${nom}</b> : dépensé ${fmt(somme(l))} sur ${fmt(budget)}`, '') + liste(l);
-    const reste = d.compte - d.depense;
-    corps = ligne('Solde de départ', fmt(d.debut))
-      + ligne('+ Revenus', fmt(somme(D.revenus)), titre) + liste(D.revenus)
-      + ligne(`+ Virements d'épargne déjà saisis (${D.epargne.length})`, fmt(somme(D.epargne)), titre) + liste(D.epargne)
-      + ligne('− Frais fixes et santé', fmt(d.fixes), titre) + liste(D.fixes)
-      + ligne('− Dépenses exceptionnelles', fmt(d.exceptionnel), titre) + liste(D.exceptionnel)
-      + ligne('− Nourriture + perso', fmt(d.compte), titre)
-      + poste('Nourriture', D.nourriture, budgetN) + poste('Perso', D.perso, budgetP)
-      + (d.simulee && reste > 0 ? sous('Reste du budget, compté comme dépensé', fmt(reste)) : '')
-      + ligne('= Avant virement', fmt(d.avant), titre + (d.avant < 0 ? 'color:var(--red);' : ''))
-      + (d.simulee ? ligne('+ Virement encore à faire depuis l\'épargne', fmt(d.virement), 'color:var(--accent2);') : '')
-      + ligne('= Solde de fin de période', fmt(d.fin), 'color:var(--green);')
-      + ligne('💰 Épargne restante', fmt(d.epargne))
-      + '<p style="font-size:11px;color:var(--muted);margin-top:8px;">⏳ = date à venir</p>'
-      + (d.manque > 0 ? `<p style="font-size:12px;color:var(--red);font-weight:700;margin-top:10px;">⚠️ Épargne insuffisante : il manque ${fmt(d.manque)} pour finir à ${fmt(SOLDE_MINIMUM)}.</p>` : '');
-  }
+  const lbl = 'font-size:11px;color:var(--muted);display:block;margin-bottom:3px;';
+  const inp = 'width:100%;background:var(--bg);border:1px solid var(--border);border-radius:5px;color:var(--text);padding:6px 8px;font-size:13px;';
   ov.innerHTML = `
-    <div class="modal" style="width:540px;max-width:95vw;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="margin:0;">📈 Simulation ${p.label} ${p.annee}</h2>
-        <span onclick="document.getElementById('modalProjection').classList.remove('open')" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 4px;">✕</span>
+    <div class="modal" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;">📈 Trajectoire de référence</h2>
+        <span onclick="document.getElementById('modalProjection').classList.remove('open')"
+          style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 4px;">✕</span>
       </div>
-      <div style="max-height:70vh;overflow-y:auto;padding-right:6px;">${corps}</div>
+      <p style="font-size:12px;color:var(--muted);line-height:1.55;margin:10px 0 12px;">
+        La ligne <b>prévi.</b> part de la <b>dernière paie</b> et déroule le mois standard :
+        frais fixes + budgets + loyer + Bixi. Chaque mois, l'épargne renfloue le compte à
+        100 $ (💰 sous chaque bulle). Compare-la à la ligne <b>réel</b> pour voir si la
+        dépense suit le standard.
+      </p>
+      <div style="background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.3);
+           border-radius:8px;padding:9px 12px;margin-bottom:14px;font-size:12px;">
+        📍 Point de départ : dernière paie du <b>${dPaie || '—'}</b>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:6px;">🏦 PRÉPAIEMENT DU LOYER <span style="font-weight:400;color:var(--muted);">(depuis l'épargne)</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <div style="flex:1;"><label style="${lbl}">Montant $</label>
+          <input type="number" id="refPrepM" step="0.01" value="${r.prepayMontant}" style="${inp}"></div>
+        <div style="flex:1;"><label style="${lbl}">Le</label>
+          <input type="date" id="refPrepD" value="${r.prepayDate}" style="${inp}"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:6px;">🏠 LOYER MENSUEL <span style="font-weight:400;color:var(--muted);">(0 tant que le loyer est prépayé)</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <div style="flex:1;"><label style="${lbl}">Montant $</label>
+          <input type="number" id="refLoyerM" step="0.01" value="${r.loyerMontant}" style="${inp}"></div>
+        <div style="flex:1;"><label style="${lbl}">À partir du</label>
+          <input type="date" id="refLoyerD" value="${r.loyerDebut}" style="${inp}"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--accent2);margin-bottom:6px;">🚲 BIXI</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <div style="flex:1;"><label style="${lbl}">Montant $ / mois</label>
+          <input type="number" id="refBixiM" step="0.01" value="${r.bixiMontant}" style="${inp}"></div>
+        <div style="flex:1;"><label style="${lbl}">Jusqu'au</label>
+          <input type="date" id="refBixiD" value="${r.bixiFin}" style="${inp}"></div>
+      </div>
+
+      <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:6px;">💰 SALAIRE PRÉVU <span style="font-weight:400;color:var(--muted);">(facultatif)</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:6px;">
+        <div style="flex:1;"><label style="${lbl}">$ / mois</label>
+          <input type="number" id="projMontant" step="0.01" value="${sc.montant || ''}" placeholder="aucun" style="${inp}"></div>
+        <div style="flex:1;"><label style="${lbl}">À partir du</label>
+          <input type="date" id="projDebut" value="${sc.debut || ''}" style="${inp}"></div>
+        <div style="flex:.7;"><label style="${lbl}">Mois</label>
+          <input type="number" id="projDuree" step="1" min="1" value="${sc.duree || ''}" style="${inp}"></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;">
+        Payé toutes les deux semaines ? Additionne deux paies pour le mois. Laisse vide si aucun salaire n'est prévu.
+      </div>
+
+      <div class="form-actions" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="reinitProjection()">↺ Valeurs par défaut</button>
+        <button class="btn" style="background:var(--green);color:#000;" onclick="appliquerScenario()">Appliquer</button>
+      </div>
     </div>`;
   ov.classList.add('open');
   const inner = ov.querySelector('.modal');
   if (inner && typeof makeDraggable === 'function') makeDraggable(inner);
+}
+
+function appliquerScenario() {
+  const lm = parseFloat(document.getElementById('refLoyerM').value);
+  const ld = document.getElementById('refLoyerD').value;
+  const bm = parseFloat(document.getElementById('refBixiM').value);
+  const bd = document.getElementById('refBixiD').value;
+  const pm = parseFloat(document.getElementById('refPrepM').value);
+  const pd = document.getElementById('refPrepD').value;
+  state.projRef = {
+    loyerMontant:  isNaN(lm) ? PROJ_DEFAUT.loyerMontant : lm,
+    loyerDebut:    ld || PROJ_DEFAUT.loyerDebut,
+    bixiMontant:   isNaN(bm) ? PROJ_DEFAUT.bixiMontant : bm,
+    bixiFin:       bd || PROJ_DEFAUT.bixiFin,
+    prepayMontant: isNaN(pm) ? PROJ_DEFAUT.prepayMontant : pm,
+    prepayDate:    pd || PROJ_DEFAUT.prepayDate,
+  };
+  const montant = parseFloat(document.getElementById('projMontant').value);
+  const debut   = document.getElementById('projDebut').value;
+  const duree   = parseInt(document.getElementById('projDuree').value, 10);
+  // Salaire facultatif : on ne le garde que si les trois champs sont remplis.
+  state.scenarioSalaire = (montant > 0 && debut && duree > 0) ? { montant, debut, duree } : null;
+  saveState();
+  document.getElementById('modalProjection').classList.remove('open');
+  render();
+}
+
+function reinitProjection() {
+  if (!confirm('Revenir aux valeurs par défaut ?\n\nPrépaiement 6 080 $ depuis l\'épargne le 02/10/2026, plus de loyer mensuel, Bixi 27,59 $ jusqu\'au 28/09/2026, aucun salaire.')) return;
+  state.projRef = null;
+  state.scenarioSalaire = null;
+  saveState();
+  document.getElementById('modalProjection').classList.remove('open');
+  render();
 }
 
 function calculerSoldes() {
@@ -2902,104 +2858,8 @@ let currentYear = 2026;
 
 // ── FRAIS FIXES ────────────────────────────────────────────────────
 
-// Gym : cycle de 14 jours, ancré sur un prélèvement RÉEL constaté au relevé.
-// 24/10/2026 — refonte. Il y avait AVANT deux modèles contradictoires : une série de
-// 14 jours partant du 23/12/2025, qui ne servait qu'à afficher « Prochain », et deux
-// jours fixes (23 et 7) qui, eux, pilotaient le solde. Les deux étaient faux : le
-// relevé donne 17/09, 01/10, 15/10 puis 29/10 — l'ancienne série avait deux jours de
-// retard, et aucun prélèvement ne tombe le 23 ni le 7. Un seul modèle désormais :
-// l'ancre + le cycle, d'où découlent les dates ET le montant de chaque période.
-// Un cycle bimensuel peut glisser (il l'a déjà fait), donc l'ancre est réglable.
-const GYM_ANCRE_DEFAUT = '2026-10-15';
-const GYM_CYCLE_JOURS = 14;
-
-function getGymAncre() {
-  const s = (state && state.gymAncre) || GYM_ANCRE_DEFAUT;
-  const p = String(s).split('-').map(Number);
-  if (!p[0] || isNaN(p[0]) || !p[1] || !p[2]) return _dateLocale(GYM_ANCRE_DEFAUT);
-  return new Date(p[0], p[1] - 1, p[2]);
-}
-
-// Montant d'UN prélèvement. state.fixes.gym reste le montant par période normale
-// (deux prélèvements) : on n'a donc aucune valeur enregistrée à migrer.
-function getGymMontantUnitaire() { return (state.fixes.gym || 0) / 2; }
-
-// Les dates de prélèvement du gym comprises dans une période. Une période de 31 jours
-// peut en contenir TROIS : c'est ce qui manquait, et qui était rattrapé à la main par
-// une exception codée en dur pour avril 2026.
-function getGymDatesPeriode(key) {
-  const deb = getDateDebutPeriode(key);
-  if (!deb) return [];
-  const fin = new Date(deb.getFullYear(), deb.getMonth() + 1, 15);
-  let d = getGymAncre();
-  while (d > deb) d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - GYM_CYCLE_JOURS);
-  while (d < deb) d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + GYM_CYCLE_JOURS);
-  const out = [];
-  while (d <= fin) {
-    out.push(d);
-    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + GYM_CYCLE_JOURS);
-  }
-  return out;
-}
-
-// PRÉLÈVEMENTS RÉELS — 31/10/2026. Le cycle ci-dessus est une PRÉVISION. Quand la
-// banque débite à une autre date, ou un autre montant, on corrige ce prélèvement-là
-// seulement : state.gymReels[<date prévue>] = { date, montant }. Les autres continuent
-// de suivre le cycle. C'est ce qui manquait : une saisie manuelle sur la carte annule
-// le calcul de TOUTE la période, et c'est ainsi qu'un prélèvement avait été perdu.
-function _gymCle(d) {
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0')
-       + '-' + String(d.getDate()).padStart(2,'0');
-}
-
-// Les prélèvements d'une période, prévus ou corrigés. On balaie large (deux cycles de
-// marge) parce qu'une correction de date peut faire entrer dans la période un
-// prélèvement prévu juste avant, ou en faire sortir un prévu juste avant la fin.
-function getGymPrelevementsPeriode(key) {
-  const deb = getDateDebutPeriode(key);
-  if (!deb) return [];
-  const fin = new Date(deb.getFullYear(), deb.getMonth() + 1, 15);
-  const reels = (state && state.gymReels) || {};
-  const bas  = new Date(deb.getFullYear(), deb.getMonth(), deb.getDate() - 2*GYM_CYCLE_JOURS);
-  const haut = new Date(fin.getFullYear(), fin.getMonth(), fin.getDate() + 2*GYM_CYCLE_JOURS);
-  let d = getGymAncre();
-  while (d > bas) d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - GYM_CYCLE_JOURS);
-  while (d < bas) d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + GYM_CYCLE_JOURS);
-  const out = [];
-  while (d <= haut) {
-    const cle = _gymCle(d);
-    const r = reels[cle];
-    const date = (r && r.date) ? _dateLocale(r.date) : d;
-    const montant = (r && typeof r.montant === 'number') ? r.montant : getGymMontantUnitaire();
-    if (date >= deb && date <= fin) out.push({ cle, prevue: d, date, montant, confirme: !!r });
-    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + GYM_CYCLE_JOURS);
-  }
-  out.sort((a,b) => a.date - b.date);
-  return out;
-}
-
-function basculerGymReel(cle) {
-  const el = document.getElementById('gymreel_' + cle);
-  if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
-}
-
-function enregistrerGymReel(cle) {
-  const d = document.getElementById('gymreel_dt_' + cle);
-  const m = document.getElementById('gymreel_mt_' + cle);
-  const date = d ? d.value : '';
-  const montant = m ? parseFloat(m.value) : NaN;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert('Choisis une date valide.'); return; }
-  if (isNaN(montant) || montant < 0) { alert('Entre un montant valide (0 accepté).'); return; }
-  if (!state.gymReels) state.gymReels = {};
-  state.gymReels[cle] = { date, montant };
-  saveState(); render();
-}
-
-function retablirGymReel(cle) {
-  if (!state.gymReels || !state.gymReels[cle]) return;
-  delete state.gymReels[cle];
-  saveState(); render();
-}
+// Gym : tous les 14 jours depuis le 23/12/2025 (montant lu depuis Paramètres, state.fixes.gym)
+const GYM_DEBUT = new Date('2025-12-23');
 
 // Netflix : autour du 25 de chaque mois (montant lu depuis Paramètres, state.fixes.netflix)
 const NETFLIX_DEBUT = new Date('2025-12-24');
@@ -3007,18 +2867,19 @@ const NETFLIX_DEBUT = new Date('2025-12-24');
 // Metro : 1er du mois (montants lus depuis Paramètres, state.fixes.metro_normal/metro_etudiant)
 
 function getNextGym(fromDate) {
+  // Prochain prélèvement gym (tous les 14j depuis GYM_DEBUT)
   const from = new Date(fromDate);
-  let d = getGymAncre();
-  while (d > from) d.setDate(d.getDate() - GYM_CYCLE_JOURS);
-  while (d <= from) d.setDate(d.getDate() + GYM_CYCLE_JOURS);
+  let d = new Date(GYM_DEBUT);
+  while (d <= from) d.setDate(d.getDate() + 14);
   return d;
 }
 
 function getLastGym(fromDate) {
   const from = new Date(fromDate);
-  let d = getGymAncre();
-  while (d > from) d.setDate(d.getDate() - GYM_CYCLE_JOURS);
-  return d;
+  let d = new Date(GYM_DEBUT);
+  let last = new Date(d);
+  while (d <= from) { last = new Date(d); d.setDate(d.getDate() + 14); }
+  return last;
 }
 
 function getNextNetflix(fromDate) {
@@ -3039,13 +2900,20 @@ function fmtDate(d) {
   return d.toLocaleDateString('fr-CA', {day:'2-digit', month:'2-digit', year:'numeric'});
 }
 
-// Nb de prélèvements gym dans la période courante. C'était un TROISIÈME modèle gym,
-// avec sa propre boucle sur l'ancienne ancre — unifié le 24/10/2026.
 function gymMoisCourant() {
-  const key = PERIODES[getCurrentPeriodeIndex()]?.key;
-  if (!key) return {count:0, montant:0};
-  const prels = getGymPrelevementsPeriode(key);
-  return {count: prels.length, montant: prels.reduce((s,p) => s + p.montant, 0)};
+  // Nb de prélèvements gym dans la période courante (16 du mois précédent au 15 du mois)
+  const curIdx = getCurrentPeriodeIndex();
+  const p = PERIODES[curIdx];
+  if (!p) return {count:0, montant:0};
+  const debut = new Date(p.anneeDebut, p.moisDebut - 1, 16);
+  const fin = new Date(p.annee, parseInt(p.key.slice(5)) - 1, 15);
+  let d = new Date(GYM_DEBUT);
+  let count = 0;
+  while (d <= fin) {
+    if (d >= debut) count++;
+    d.setDate(d.getDate() + 14);
+  }
+  return {count, montant: count * (state.fixes.gym / 2)};
 }
 
 function renderFixesBloc() {
@@ -3070,10 +2938,12 @@ function renderFixesBloc() {
   // Statut "déjà débité" par poste : mêmes règles de date que getFraisFixesEngagesAvant,
   // pour un repère visuel immédiat de ce qui est déjà compté dans le solde.
   const debutPeriode = getDateDebutPeriode(curKey);
-  let gymStatuts = [], fidoDebite = false, netflixDebite = false, metroDebite = false;
+  let gymDebite1 = false, gymDebite2 = false, fidoDebite = false, netflixDebite = false, metroDebite = false;
   if (debutPeriode) {
-    gymStatuts = getGymPrelevementsPeriode(curKey)
-                   .map(p => Object.assign({}, p, { debite: p.date <= today }));
+    const gymDate1 = dateDebit(debutPeriode.getFullYear(), debutPeriode.getMonth(), getJourDebit('gym1'));
+    const gymDate2 = dateDebit(debutPeriode.getFullYear(), debutPeriode.getMonth() + 1, getJourDebit('gym2'));
+    gymDebite1 = gymDate1 <= today;
+    gymDebite2 = gymDate2 <= today;
     const fidoDate = dateDebit(debutPeriode.getFullYear(), debutPeriode.getMonth(), getJourDebit('fido'));
     fidoDebite = fidoDate <= today;
     const netflixDate = dateDebit(debutPeriode.getFullYear(), debutPeriode.getMonth(), getJourDebit('netflix'));
@@ -3086,7 +2956,7 @@ function renderFixesBloc() {
   html += renderLogementFixeCard(curKey, logementMontant, detteFixeMensuelle);
   html += renderFixeEntreeCard('electricite', 'Électricité', '⚡', curKey, fixes.electricite, noteFraisManuel('electricite', curKey, fixes.electricite, 'mensuel'), null, false);
   html += renderFixeEntreeCard('assurance', 'Assurance log.', '🛡️', curKey, fixes.assurance, noteFraisManuel('assurance', curKey, fixes.assurance, 'mensuel'), null, false);
-  html += renderGymCard(curKey, gym, nextGym, gymStatuts);
+  html += renderGymCard(curKey, gym, nextGym, gymDebite1, gymDebite2);
   html += renderFixeEntreeCard('netflix', 'Netflix', '🎬', curKey, fixes.netflix, '~' + getJourDebit('netflix') + ' du mois', 'Prochain : ' + fmtDate(nextNetflix), netflixDebite);
   html += renderFixeEntreeCard('fido', 'Fido (tél)', '📱', curKey, fixes.fido, 'irrégulier', null, fidoDebite);
   html += renderFixeEntreeCard('metro', 'Métro', '🚇', curKey, metroMontant, isAEC ? 'tarif étudiant' : 'tarif normal', 'Prochain : ' + fmtDate(nextMetro), metroDebite);
@@ -3204,39 +3074,30 @@ function renderSanteCard(curKey) {
   + '</div>';
 }
 
-function renderGymCard(curKey, gym, nextGym, gymStatuts) {
+function renderGymCard(curKey, gym, nextGym, gymDebite1, gymDebite2) {
   const fixKey = 'gym';
   const entries = getFixeEntreesPeriode(fixKey, curKey);
   const hasE = entries.length > 0;
-  const montantUnitaire = getGymMontantUnitaire();
+  const montantUnitaire = state.fixes.gym / 2;
   const cls = (hasE ? sommeFixeEntrees(fixKey, curKey) : gym.montant) > 0 ? 'fixes-item actif' : 'fixes-item inactif';
   const dateDefault = getDatePourPeriode(curKey);
 
   let corpsHTML = '';
   if (!hasE) {
-    // Vue par défaut : un bloc par prélèvement du cycle — deux le plus souvent,
-    // trois quand la quinzaine tombe trois fois dans la période.
-    corpsHTML = '<div style="display:flex;gap:12px;margin-top:4px;flex-wrap:wrap;">'
-      + (gymStatuts || []).map(s => '<div style="text-align:center;min-width:82px;">'
-          + '<div style="font-size:9px;color:' + (s.confirme ? 'var(--green)' : 'var(--muted)') + ';">'
-            + (s.confirme ? '✓ ' : '') + fmtDate(s.date) + '</div>'
-          + '<div class="fixes-item-montant" style="font-size:15px;">' + fmt(s.montant) + '</div>'
-          + (s.debite
-              ? '<div style="font-size:9px;font-weight:700;color:var(--green);">✅ Débité</div>'
-              : '<div style="font-size:9px;font-weight:700;color:var(--muted);">⏳ Pas encore</div>')
-          + '<button class="btn-icon btn-sm" title="Corriger la date ou le montant réel"'
-            + ' onclick="basculerGymReel(\'' + s.cle + '\')">✏️</button>'
-          + '<div id="gymreel_' + s.cle + '" style="display:none;margin-top:3px;">'
-            + '<input type="date" id="gymreel_dt_' + s.cle + '" value="' + _gymCle(s.date)
-              + '" style="font-size:10px;width:100%;padding:2px;">'
-            + '<input type="number" step="0.01" min="0" id="gymreel_mt_' + s.cle + '" value="'
-              + s.montant.toFixed(2) + '" style="font-size:10px;width:100%;padding:2px;margin-top:2px;">'
-            + '<button class="btn-icon btn-sm" title="Enregistrer" onclick="enregistrerGymReel(\''
-              + s.cle + '\')">✓</button>'
-            + (s.confirme ? '<button class="btn-icon btn-sm" title="Revenir au prévu"'
-                + ' onclick="retablirGymReel(\'' + s.cle + '\')">↩</button>' : '')
-          + '</div>'
-        + '</div>').join('')
+    // Vue par défaut : les 2 prélèvements côte à côte, chacun avec son propre statut
+    corpsHTML = '<div style="display:flex;gap:14px;margin-top:4px;">'
+      + '<div style="text-align:center;">'
+        + '<div class="fixes-item-montant" style="font-size:15px;">' + fmt(montantUnitaire) + '</div>'
+        + (gymDebite1
+            ? '<div style="font-size:9px;font-weight:700;color:var(--green);">✅ Débité</div>'
+            : '<div style="font-size:9px;font-weight:700;color:var(--muted);">⏳ Pas encore</div>')
+      + '</div>'
+      + '<div style="text-align:center;">'
+        + '<div class="fixes-item-montant" style="font-size:15px;">' + fmt(montantUnitaire) + '</div>'
+        + (gymDebite2
+            ? '<div style="font-size:9px;font-weight:700;color:var(--green);">✅ Débité</div>'
+            : '<div style="font-size:9px;font-weight:700;color:var(--muted);">⏳ Pas encore</div>')
+      + '</div>'
     + '</div>';
   } else {
     let listeHTML = '';
@@ -3718,48 +3579,55 @@ function renderRappels() {
     const curIdx2 = getCurrentPeriodeIndex();
     const idxAffiche = getPeriodeIndex(keyAffiche);
     const isPeriodePassee = idxAffiche < curIdx2;
-    let deficitProjete = false;
-    let texteDeficit = '';
+    const dateRefAlerte = getDateRef();
+
+    let nourritureDepasse = false, persoDepasse = false, deficitProjete = false;
+    let texteNourriture = '', textePerso = '', texteDeficit = '';
     let sAlerte = null;
 
-    // ALERTE DE RYTHME RETIRÉE — 24/10/2026. Deux bandeaux (« NOURRITURE / PERSO —
-    // Budget journalier dépassé ») comparaient le total dépensé depuis le début de la
-    // période au prorata du budget : budget × jours écoulés / jours de la période.
-    // Le calcul était exact, mais la dépense n'est pas régulière : un gros achat qui
-    // couvre deux périodes faisait sonner l'alerte sans que le budget soit menacé.
-    // Signal non révélateur, donc supprimé. L'alerte DÉFICIT PROJETÉ ci-dessous reste :
-    // elle porte sur le solde réel de fin de période, pas sur une cadence.
-    ['rappelAlerteNourritureBandeau','rappelAlertePersoBandeau'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) { el.innerHTML = ''; el.style.display = 'none'; }
-    });
+    if (!isPeriodePassee && idxAffiche === curIdx2) {
+      const nourritureBudget = getBudgetNourriturePourPeriode(keyAffiche);
+      const persoBudget = getBudgetPersoPourPeriode(keyAffiche);
+      const nourritureReel = getSommeEntreesAll(keyAffiche, 'nourriture');
+      const persoReel = getSommeEntreesAll(keyAffiche, 'perso');
+      const nourritureAttendue = getMontantAttenduPourPeriode(nourritureBudget, keyAffiche, dateRefAlerte);
+      const persoAttendu = getMontantAttenduPourPeriode(persoBudget, keyAffiche, dateRefAlerte);
+
+      nourritureDepasse = nourritureReel > nourritureAttendue;
+      texteNourriture = `Dépassé de ${fmt(nourritureReel - nourritureAttendue)}<br><span style="font-size:10px;color:var(--muted);font-weight:600;">Normale: ${fmt(nourritureAttendue)} · Aujourd'hui: ${fmt(nourritureReel)}</span>`;
+
+      persoDepasse = persoReel > persoAttendu;
+      textePerso = `Dépassé de ${fmt(persoReel - persoAttendu)}<br><span style="font-size:10px;color:var(--muted);font-weight:600;">Normale: ${fmt(persoAttendu)} · Aujourd'hui: ${fmt(persoReel)}</span>`;
+    }
 
     if (!isPeriodePassee) {
-      // 17/12/2026 : même calcul que la 2e ligne de bulles. Période en cours : rouge si le
-      // seul engagé finit sous zéro (sinon c'est l'encadré bleu). Périodes futures : dès
-      // qu'un virement est nécessaire.
-      sAlerte = calculerSimulation()[keyAffiche];
-      const aVirer = sAlerte && (sAlerte.virement > 0 || sAlerte.manque > 0);
-      deficitProjete = !!aVirer && (idxAffiche > curIdx2
-        || sAlerte.avant + getResteBudgetPeriode(keyAffiche) < 0);
-      texteDeficit = deficitProjete ? `Fin de période prévue sans virement : ${fmt(sAlerte.avant)}` : '';
+      const soldesAlerte = calculerSoldes();
+      sAlerte = soldesAlerte[keyAffiche];
+      deficitProjete = sAlerte ? sAlerte.fin < 0 : false;
+      texteDeficit = deficitProjete ? `Solde de fin de période projeté négatif : ${fmt(sAlerte.fin)}` : '';
     }
+
+    renderAlerteBudgetIndependante('rappelAlerteNourritureBandeau', nourritureDepasse,
+      'NOURRITURE — Budget journalier dépassé', texteNourriture,
+      'alerte_budget_nourriture_' + keyAffiche + '_' + dateRefAlerte);
+
+    renderAlerteBudgetIndependante('rappelAlertePersoBandeau', persoDepasse,
+      'PERSO — Budget journalier dépassé', textePerso,
+      'alerte_budget_perso_' + keyAffiche + '_' + dateRefAlerte);
 
     // Bulle DÉFICIT PROJETÉ — cliquable : propose directement le virement épargne→courant
     // nécessaire pour ramener CETTE période à 100$, plutôt qu'un simple constat.
     const elDeficit = document.getElementById('rappelAlerteDeficitBandeau');
     if (elDeficit) {
       if (deficitProjete) {
-        const resteBudgetDef = getResteBudgetPeriode(keyAffiche);
-        const montantSuggereDeficit = sAlerte.virement;
-        const peutVirer = montantSuggereDeficit > 0;
+        const soldeEpargneDispo = getSoldeEpargne();
+        const montantSuggereDeficit = Math.min(Math.ceil(100 - sAlerte.fin), soldeEpargneDispo);
+        const peutVirer = soldeEpargneDispo > 0;
         elDeficit.style.display = 'flex';
         elDeficit.innerHTML = `<div ${peutVirer ? `onclick="ouvrirSuggestionVirement(${montantSuggereDeficit},'${keyAffiche}')"` : ''} style="position:relative;cursor:${peutVirer?'pointer':'default'};background:rgba(242,92,92,.15);border:2px solid var(--red);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:150px;min-height:52px;animation:pulse-dette 1.8s ease-in-out infinite;">
           <div style="font-size:9px;font-weight:800;color:var(--red);letter-spacing:.3px;">🐾 DÉFICIT PROJETÉ<span class="aide-btn mini" onclick="event.stopPropagation();ouvrirAide('alerteDeficit')" title="Aide / Help">?</span></div>
           <div style="font-size:12px;font-weight:700;color:var(--text);margin-top:2px;text-align:center;">${texteDeficit}</div>
           ${peutVirer ? `<div style="font-size:10px;font-weight:700;color:var(--accent2);margin-top:6px;">💡 Cliquer pour virer ${fmt(montantSuggereDeficit)} de l'épargne</div>` : ''}
-          ${peutVirer && resteBudgetDef > 0 ? `<div style="font-size:9px;color:var(--muted);margin-top:2px;text-align:center;line-height:1.35;">dont ${fmt(resteBudgetDef)} de budget restant à dépenser</div>` : ''}
-          ${!peutVirer ? `<div style="font-size:9.5px;font-weight:700;color:var(--muted);margin-top:6px;text-align:center;line-height:1.35;">épargne épuisée à cette date<br>un virement ne suffira plus</div>` : ''}
         </div>`;
       } else {
         elDeficit.style.display = 'none';
@@ -3774,21 +3642,11 @@ function renderRappels() {
   const elSuggestion = document.getElementById('rappelSuggestionVirementBandeau');
   if (elSuggestion) {
     const curKeySuggestion = PERIODES[getCurrentPeriodeIndex()]?.key;
-    const simSuggestion = curKeySuggestion ? calculerSimulation()[curKeySuggestion] : null;
-    // 02/11/2026 — partage des rôles entre les deux encadrés :
-    //   • BLEU (ici) = financement de la période. Se déclenche dès que la fin de période
-    //     passerait sous 100 $ UNE FOIS LE BUDGET RESTANT DÉPENSÉ. Même règle que le
-    //     montant proposé : avant, le déclencheur ignorait le budget alors que le montant
-    //     le couvrait, et une période pouvait plonger sans qu'aucune alerte n'apparaisse.
-    //     Ce n'est pas une alarme mais une tâche à cocher : elle s'éteint dès que le
-    //     virement est saisi.
-    //   • ROUGE (plus bas) = danger réel, fin de période négative avec le seul engagé.
-    // Les deux ne se chevauchent jamais, et proposent le même montant.
-    const resteBudgetSugg = getResteBudgetPeriode(curKeySuggestion);
-    const montantSuggere = simSuggestion ? simSuggestion.virement : 0;
-    // Seuil de 10 $ : en dessous l'écart est négligeable et l'alerte devient du bruit.
-    // Le 02/11/2026 elle proposait « virer 1,00 $ » après un virement arrondi à 470.
-    if (simSuggestion && simSuggestion.avant + resteBudgetSugg >= 0 && montantSuggere >= 10) {
+    const soldesSuggestion = calculerSoldes();
+    const soldeProjetePeriode = curKeySuggestion ? soldesSuggestion[curKeySuggestion]?.fin : null;
+    const soldeEpargneActuel = getSoldeEpargne();
+    if (soldeProjetePeriode !== null && soldeProjetePeriode < 100 && soldeEpargneActuel > 0) {
+      const montantSuggere = Math.min(Math.ceil(100 - soldeProjetePeriode), soldeEpargneActuel);
       // Date du virement = 1er du 2e mois de la période, la même que celle pré-remplie par
       // ouvrirSuggestionVirement(). L'afficher évite de croire qu'il faut virer TOUT DE SUITE :
       // l'alerte apparaît dès le début de période, mais l'argent doit rester en épargne
@@ -3808,10 +3666,9 @@ function renderRappels() {
       elSuggestion.innerHTML = `<div onclick="ouvrirSuggestionVirement(${montantSuggere},'${curKeySuggestion}')" style="position:relative;cursor:pointer;background:rgba(247,162,79,.12);border:2px solid var(--accent2);border-radius:10px;padding:5px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:150px;min-height:44px;animation:pulse-dette 1.8s ease-in-out infinite;">
         <div style="font-size:10px;font-weight:800;color:var(--accent2);letter-spacing:.5px;">💡 SUGGESTION<span class="aide-btn mini" onclick="event.stopPropagation();ouvrirAide('alerteSuggestion')" title="Aide / Help">?</span></div>
         <div style="font-size:11px;font-weight:700;color:#fff;margin-top:2px;text-align:center;">Virer ${fmt(montantSuggere)} de l'épargne</div>
-        ${resteBudgetSugg > 0 ? `<div style="font-size:9px;color:var(--muted);text-align:center;line-height:1.3;">dont ${fmt(resteBudgetSugg)} de budget restant à dépenser</div>` : ''}
         <div style="font-size:9.5px;color:var(--muted);margin-top:2px;text-align:center;line-height:1.3;">${
           libelleDateVirement
-            ? `au plus tard le <b style="color:var(--accent2);">${libelleDateVirement}</b>`
+            ? `à faire le <b style="color:var(--accent2);">${libelleDateVirement}</b><br>l'argent reste en épargne d'ici là`
             : `à faire maintenant`
         }</div>
       </div>`;
@@ -3866,8 +3723,6 @@ function renderRappels() {
       <div style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:.5px;">💰 ÉPARGNE<span class="aide-btn mini" onclick="event.stopPropagation();ouvrirAide('epargne')" title="Aide / Help">?</span></div>
       <div style="font-size:12px;font-weight:700;color:${soldeEpargne <= 0 ? 'var(--red)' : 'var(--text)'};margin-top:1px;">${fmt(soldeEpargne)}</div>
       ${_estFuture ? '<div style="font-size:9px;color:var(--muted);margin-top:1px;">projeté</div>' : ''}
-      ${!_estFuture && !_estPassee && getEpargneMouvements().some(m => m.date > getDateRef())
-        ? `<div id="epargneApresVirement" style="font-size:9px;color:var(--muted);margin-top:1px;">après virement prévu : ${fmt(getSoldeEpargneTotal())}</div>` : ''}
     </div>`;
   }
 
@@ -3938,11 +3793,10 @@ function ouvrirEpargne() {
   const historiqueHtml = mouvements.length === 0
     ? '<div style="font-size:12px;color:var(--muted);padding:8px 0;">Aucun mouvement pour l\'instant.</div>'
     : mouvements.map(m => {
-        const icone = m.type === 'depot' ? '⬇️' : m.type === 'retrait' ? '⬆️' : m.type === 'externe' ? '🏦' : m.type === 'retraitdirect' ? '💸' : '📈';
-        const label = m.type === 'depot' ? 'Dépôt' : m.type === 'retrait' ? 'Retrait' : m.type === 'externe' ? 'Dépôt direct' : m.type === 'retraitdirect' ? 'Retrait direct' : 'Intérêts';
-        const _neg = (m.type === 'retrait' || m.type === 'retraitdirect');
-        const signe = _neg ? '-' : '+';
-        const couleur = _neg ? 'var(--red)' : 'var(--green)';
+        const icone = m.type === 'depot' ? '⬇️' : m.type === 'retrait' ? '⬆️' : '📈';
+        const label = m.type === 'depot' ? 'Dépôt' : m.type === 'retrait' ? 'Retrait' : 'Intérêts';
+        const signe = m.type === 'retrait' ? '-' : '+';
+        const couleur = m.type === 'retrait' ? 'var(--red)' : 'var(--green)';
         return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);">
           <span style="font-size:12px;">${icone} ${label}${m.desc ? ' — ' + m.desc : ''} <span style="color:var(--muted);font-size:10px;">(${m.date})</span></span>
           <span style="display:flex;align-items:center;gap:6px;">
@@ -3982,7 +3836,7 @@ function ouvrirEpargne() {
         border-radius:8px;padding:9px 12px;margin-bottom:14px;font-size:12px;line-height:1.5;">
         ⏳ <b>${_mvAVenir.length} mouvement${_mvAVenir.length>1?'s':''} programmé${_mvAVenir.length>1?'s':''}</b>
         (pas encore compté${_mvAVenir.length>1?'s':''} ci-dessus) :<br>
-        ${_mvAVenir.map(m => `${m.date} — ${(m.type === 'retrait' || m.type === 'retraitdirect') ? '−' : '+'}${fmt(m.montant)}${m.desc ? ' ' + m.desc : ''}`).join('<br>')}
+        ${_mvAVenir.map(m => `${m.date} — ${m.type === 'retrait' ? '−' : '+'}${fmt(m.montant)}${m.desc ? ' ' + m.desc : ''}`).join('<br>')}
         <br><span style="color:var(--muted);">Solde après : <b style="color:var(--text);">${fmt(getSoldeEpargneTotal())}</b></span>
       </div>` : ''}
       <div class="form-row">
@@ -3996,8 +3850,6 @@ function ouvrirEpargne() {
           <option value="depot">⬇️ Dépôt (du compte courant vers l'épargne)</option>
           <option value="retrait">⬆️ Retrait (de l'épargne vers le compte courant)</option>
           <option value="interet">📈 Intérêts reçus</option>
-          <option value="externe">🏦 Dépôt direct (sans passer par le compte courant)</option>
-          <option value="retraitdirect">💸 Retrait direct / frais (sans passer par le compte courant)</option>
         </select>
       </div>
       <div class="form-row">
@@ -4109,13 +3961,17 @@ function ouvrirSuggestionVirement(montant, periodeKey) {
     if (typeEl) typeEl.value = 'retrait';
     if (montantEl) montantEl.value = montant.toFixed(2);
     if (descEl) descEl.value = 'Pour garder le compte positif';
-    // 18/12/2026 : date du jour par défaut, modifiable. Seule une période future garde une
-    // date à elle (le 1er de son 2e mois), sinon l'argent partirait trop tôt.
     if (dateEl && periodeKey) {
+      // Date par défaut : le 1er du 2e mois de la période (nourriture/perso déjà entamés,
+      // mais avant le métro du 1er du mois suivant) — laisse l'argent en épargne le plus longtemps possible.
       const debutPeriode = getDateDebutPeriode(periodeKey);
-      dateEl.value = (debutPeriode && getPeriodeIndex(periodeKey) > getCurrentPeriodeIndex())
-        ? _gymCle(new Date(debutPeriode.getFullYear(), debutPeriode.getMonth() + 1, 1))
-        : getDateRef();
+      if (debutPeriode) {
+        const dateDefaut = new Date(debutPeriode.getFullYear(), debutPeriode.getMonth() + 1, 1);
+        const yyyy = dateDefaut.getFullYear();
+        const mm = String(dateDefaut.getMonth() + 1).padStart(2, '0');
+        const dd = String(dateDefaut.getDate()).padStart(2, '0');
+        dateEl.value = `${yyyy}-${mm}-${dd}`;
+      }
     }
   }, 30);
 }
@@ -4127,9 +3983,6 @@ function ajouterMouvementEpargne() {
   const date = document.getElementById('epargneDate').value;
   if (!montant || montant <= 0) { alert('Entre un montant valide.'); return; }
   if (!date) { alert('Entre une date valide.'); return; }
-  const dispoEp = getEpargneDisponible(date);
-  if ((type === 'retrait' || type === 'retraitdirect') && montant > dispoEp + 0.005
-      && !confirm(`Épargne insuffisante.\n\nDisponible, virements programmés déduits : ${fmt(dispoEp)}\nMontant demandé : ${fmt(montant)}\n\nEnregistrer quand même ?`)) return;
   if (!state.epargne) state.epargne = { soldeDepart: 0, mouvements: [] };
   if (!state.epargne.mouvements) state.epargne.mouvements = [];
   const mouvementId = uid();
@@ -4402,7 +4255,7 @@ function ouvrirSaisieRappel(rappelId, periode, cat, desc) {
   document.getElementById('depCat').value = cat;
   document.getElementById('depDesc').value = desc;
   const p = PERIODES.find(x => x.key === periode);
-  if (p) document.getElementById('depDate').value = getDatePourPeriode(periode);
+  if (p) document.getElementById('depDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
   document.getElementById('depRembRow').style.display = 'block';
 }
 
@@ -4748,15 +4601,12 @@ function makePill(p, soldeVal, isCur, isFuture, isSelected, hasAlert, estPrevi) 
   const cls = pillClass(soldeVal, isCur, isFuture, isSelected);
   const badge = hasAlert ? '<div class="pill-badge">!</div>' : '';
   // Bulle de projection : le clic ouvre le scénario de salaire.
-  // Bulle « réel » de la période en cours : sélectionne et montre le calcul du jour J.
-  const estJourJ = !estPrevi && p.key === PERIODES[getCurrentPeriodeIndex()].key;
-  const onClick = estPrevi ? `ouvrirProjection('${p.key}')` : `selectMois('${p.key}')${estJourJ ? ';ouvrirDetailJourJ()' : ''}`;
+  const onClick = estPrevi ? `ouvrirProjection('${p.key}')` : `selectMois('${p.key}')`;
   const ep = estPrevi ? PREV_EPARGNE[p.key] : undefined;
-  return `<div class="${cls}" onclick="${onClick}"${estPrevi || estJourJ ? ' title="📈 Voir le détail du calcul"' : ''}>
+  return `<div class="${cls}" onclick="${onClick}"${estPrevi ? ' title="📈 Modifier la projection"' : ''}>
     ${badge}
     <div class="pill-solde ${col}">${fmt(soldeVal)}</div>
     ${ep !== undefined ? `<div class="pill-ep${ep <= 0 ? ' vide' : ''}">💰 ${fmtShort(ep)}</div>` : ''}
-    ${estPrevi ? htmlVirementPrevu(p.key) : ''}
   </div>`;
 }
 
@@ -4769,71 +4619,127 @@ function fmtShort(n) {
 }
 
 // ============================================================
-//  SIMULATION (2e ligne de bulles) — refondue le 17/12/2026
-//  • Part du solde de fin de la dernière période écoulée.
-//  • Compte tous les revenus, frais fixes, santé et dépenses exceptionnelles saisis.
-//  • Période en cours et futures : le budget nourriture + perso est débité en ENTIER,
-//    ou la dépense réelle si elle dépasse le budget. Périodes passées : dépense réelle,
-//    donc ce qui n'a pas été dépensé allège le virement suivant.
-//  • Si la période finit sous 100 $, le virement d'épargne nécessaire est simulé, et
-//    l'épargne restante baisse d'autant. Chaque période part de la fin de la précédente.
-//  Les alertes et la fenêtre « Projection épargne » lisent ce même calcul.
+// PRÉVISIONNEL — scénario fixe indépendant des vraies saisies
+// (pas de salaire tant que Rafael n'a pas le droit de travailler)
 // ============================================================
-const SOLDE_MINIMUM = 100;
+// ============================================================
+//  PROJECTION (ligne « prévi fin pér. ») — refondue le 21/09/2026
+//
+//  Avant : un scénario FIGÉ au 1er juillet 2026, avec 300 $ de loyer constants et
+//  aucun revenu futur. Trois mois plus tard, il ne décrivait plus rien (loyer
+//  prépayé, épargne, dépenses exceptionnelles ignorés).
+//
+//  Maintenant :
+//   • périodes passées et période EN COURS → le solde RÉEL, jamais une hypothèse ;
+//   • périodes FUTURES → projection qui part du solde réel de fin de période en
+//     cours, et applique un scénario de salaire saisi en cliquant sur une bulle :
+//     « à partir du X, environ Y $ par mois, pendant N mois ».
+//  Un salaire réellement saisi pour une période future l'emporte sur le scénario,
+//  pour ne jamais compter deux fois.
+// ============================================================
+function getScenarioSalaire() {
+  const sc = state.scenarioSalaire;
+  if (!sc || !(sc.montant > 0) || !sc.debut || !(sc.duree > 0)) return null;
+  const k0 = getPeriodeKeyPourDate(sc.debut);
+  const i0 = k0 ? getPeriodeIndex(k0) : -1;
+  if (i0 < 0) return null;
+  return { ...sc, i0, i1: i0 + sc.duree - 1 };
+}
+
+// ============================================================
+//  TRAJECTOIRE DE RÉFÉRENCE (ligne « prévi. ») — 21/09/2026
+//  Part de la DERNIÈRE PAIE réellement reçue et déroule le mois « standard » :
+//  frais fixes + budgets + loyer (à partir d'une date) + Bixi (jusqu'à une date).
+//  Chaque mois, l'épargne renfloue le compte courant pour qu'il reste à 100 $.
+//  Comparée à la ligne « réel », elle montre si la dépense réelle suit le standard.
+//  Les paramètres (loyer, Bixi, salaire éventuel) se règlent dans la fenêtre 📈.
+// ============================================================
 let PREV_EPARGNE = {};
 
-function calculerSimulation() {
-  const soldes = calculerSoldes();
-  const curIdx = getCurrentPeriodeIndex();
-  const cents = n => Math.round(n * 100) / 100;
+// Le propriétaire quitte le pays : Rafael lui paie le loyer D'AVANCE, en une fois,
+// depuis l'épargne (6 080 $ le 02/10/2026). Plus de loyer mensuel sur le compte courant
+// jusqu'à son retour — le champ loyer mensuel sert alors à le faire reprendre.
+const PROJ_DEFAUT = {
+  loyerMontant: 0,      loyerDebut: '2026-10-01',
+  bixiMontant: 27.59,   bixiFin: '2026-09-28',
+  prepayMontant: 6080,  prepayDate: '2026-10-02',
+};
 
-  // Épargne mobilisable : jamais plus que le plus bas niveau à venir, pour ne pas
-  // dépenser un argent déjà promis à un retrait saisi plus tard.
-  const epargne = PERIODES.map(p => getSoldeEpargneAPeriode(p.key));
-  const mobilisable = epargne.slice();
-  for (let i = mobilisable.length - 2; i >= 0; i--) mobilisable[i] = Math.min(mobilisable[i], mobilisable[i + 1]);
+function getProjRef() { return Object.assign({}, PROJ_DEFAUT, state.projRef || {}); }
 
-  const res = {};
-  let solde = 0, cumulVire = 0;
-  PERIODES.forEach((p, idx) => {
-    const s = soldes[p.key];
-    const simulee = idx >= curIdx;
-    const debut = idx <= curIdx ? s.debut : solde;
-    const depense = getSommeEntreesAll(p.key, 'nourriture') + getSommeEntreesAll(p.key, 'perso');
-    const budget = getBudgetNourriturePourPeriode(p.key) + getBudgetPersoPourPeriode(p.key);
-    const compte = simulee ? Math.max(budget, depense) : s.nourriture + s.perso;
-    // s.depenses contient déjà nourriture + perso : on les remplace par `compte`.
-    const avant = cents(debut + s.revenus - (s.depenses - s.nourriture - s.perso) - compte);
-    const besoin = simulee ? Math.max(0, cents(SOLDE_MINIMUM - avant)) : 0;
-    const virement = Math.min(besoin, Math.max(0, cents(mobilisable[idx] - cumulVire)));
-    cumulVire = cents(cumulVire + virement);
-    solde = cents(avant + virement);
-    res[p.key] = {
-      simulee, debut, revenus: s.revenus, fixes: s.fixes.total,
-      exceptionnel: s.depenses - s.nourriture - s.perso - s.fixes.total,
-      budget, depense, compte, avant, virement, fin: solde,
-      epargne: cents(epargne[idx] - cumulVire), manque: cents(besoin - virement)
-    };
+function _isoLocal(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// Dernière paie RÉELLEMENT reçue (jamais une paie prévue dans le futur).
+function getDerniereDatePaie() {
+  const ref = getDateRef();
+  let d = null;
+  Object.values(state.entrees || {}).forEach(arr => {
+    (Array.isArray(arr) ? arr : Object.values(arr || {})).forEach(e => {
+      if (e && e.type === 'salaire' && e.montant > 0 && e.date <= ref && (!d || e.date > d)) d = e.date;
+    });
   });
-  return res;
+  return d;
 }
 
-function calculerPrevisionnel() {
-  const sim = calculerSimulation(), prev = {};
+function calculerPrevisionnel(soldesReels) {
+  const prev = {};
   PREV_EPARGNE = {};
-  Object.keys(sim).forEach(k => { prev[k] = sim[k].fin; PREV_EPARGNE[k] = sim[k].epargne; });
-  PREV_VIREMENT = Object.fromEntries(Object.keys(sim).map(k => [k, sim[k].virement]));
+  const r = getProjRef();
+  const dPaie = getDerniereDatePaie();
+  const ancreKey = dPaie ? getPeriodeKeyPourDate(dPaie) : PERIODES[getCurrentPeriodeIndex()]?.key;
+  const ancreIdx = ancreKey ? getPeriodeIndex(ancreKey) : getCurrentPeriodeIndex();
+  const sc = getScenarioSalaire();
+  let solde = 0;
+
+  for (const p of PERIODES) {
+    const idx = getPeriodeIndex(p.key);
+    const s = soldesReels[p.key];
+
+    // ÉPARGNE AFFICHÉE — 02/10/2026 : toujours l'épargne RÉELLE à la fin de la période,
+    // c'est-à-dire la somme des mouvements effectivement saisis (y compris ceux datés
+    // plus tard). Plus aucun renflouement n'est simulé : tant que tu n'as pas enregistré
+    // de virement, le badge reste au solde réel. C'est à toi de saisir les virements,
+    // période par période, via l'alerte « DÉFICIT PROJETÉ ».
+    PREV_EPARGNE[p.key] = getSoldeEpargneAPeriode(p.key);
+
+    // Jusqu'à la période de la dernière paie incluse : le réel. C'est le point de départ.
+    if (idx <= ancreIdx) {
+      prev[p.key] = s?.fin ?? 0;
+      solde = prev[p.key];
+      continue;
+    }
+
+    const dDeb   = getDateDebutPeriode(p.key);
+    const isoDeb = _isoLocal(dDeb);
+    const isoFin = _isoLocal(new Date(dDeb.getFullYear(), dDeb.getMonth() + 1, 15));
+
+    const fixes   = getMetroAuto(p.key) + getGymAuto(p.key) + getFidoAuto(p.key) + getNetflixAuto(p.key);
+    const budgets = getBudgetNourriturePourPeriode(p.key) + getBudgetPersoPourPeriode(p.key);
+    // Loyer : dû dès la période qui contient sa date de début.
+    const loyer   = (isoFin >= r.loyerDebut) ? r.loyerMontant : 0;
+    // Bixi : compté tant que la période commence avant sa date de fin.
+    const bixi    = (isoDeb <= r.bixiFin) ? r.bixiMontant : 0;
+    const salaire = (sc && idx >= sc.i0 && idx <= sc.i1) ? sc.montant : 0;
+
+    // Le prépaiement du loyer n'est PLUS simulé ici : c'est un vrai mouvement d'épargne
+    // (« Paiement d'avance loyer », −6 080 $), déjà compté par getSoldeEpargneAPeriode().
+    // Le simuler en plus le déduirait deux fois.
+
+    solde += salaire - fixes - budgets - loyer - bixi;
+
+    // Aucun renflouement automatique : la ligne prévi montre la trajectoire SANS aide.
+    // L'alerte « DÉFICIT PROJETÉ » propose le virement ; il ne devient réel que si tu
+    // le saisis, et l'épargne ne baisse qu'à ce moment-là.
+    prev[p.key] = solde;
+  }
   return prev;
-}
-let PREV_VIREMENT = {};
-function htmlVirementPrevu(key) {
-  const v = PREV_VIREMENT[key] || 0;
-  return v > 0 ? `<div class="pill-ep" style="color:var(--accent2);">virer ${fmt(v)}</div>` : '';
 }
 
 function renderPills() {
   const soldes = calculerSoldes();
-  const soldesPrev = calculerPrevisionnel();
+  const soldesPrev = calculerPrevisionnel(soldes);
   const curIdx = getCurrentPeriodeIndex();
   const dateRef = getDateRef();
 
@@ -4945,11 +4851,10 @@ function renderPills() {
     let cls2 = 'pill row2style' + (isSelected?' selected':isCur?' current':isFuture?' future':' past');
     if (finPrev < 0) cls2 += ' neg';
     else if (finPrev < 300 && !isFuture) cls2 += ' warn';
-    row2 += `<div class="${cls2}" onclick="ouvrirProjection('${p.key}')" title="📈 Voir le détail du calcul">
+    row2 += `<div class="${cls2}" onclick="ouvrirProjection('${p.key}')" title="📈 Modifier la projection">
       <div class="pill-solde ${colFin}">${fmt(finPrev)}</div>
       ${idx >= curIdx && PREV_EPARGNE[p.key] !== undefined
         ? `<div class="pill-ep${PREV_EPARGNE[p.key] <= 0 ? ' vide' : ''}">💰 ${fmtShort(PREV_EPARGNE[p.key])}</div>` : ''}
-      ${htmlVirementPrevu(p.key)}
     </div>`;
 
     // Row 3 : disponible (budget restant nourriture + perso)
@@ -4971,7 +4876,7 @@ function renderPills() {
     row2027 += makePill(p, finPrev, false, isFuture, isSelected, false, true);
     // Vraie ligne "réel 2027" — mêmes vraies données que la ligne réel du haut, juste
     // affichée séparément puisque la ligne principale ne montre que 2026.
-    const finReel2027 = soldeJourJ(p.key, idx); // 17/12/2026 : vrai jour J pour la période en cours
+    const finReel2027 = soldes[p.key]?.fin ?? 0;
     rowReel2027 += makePill(p, finReel2027, false, isFuture, isSelected, false);
     // Ligne "dispo 2027" — même calcul que dispo 2026 (budget nourriture+perso restant)
     const nourritureDepensee2027 = getSommeEntreesAll(p.key, 'nourriture');
@@ -5001,7 +4906,7 @@ function renderPills() {
     const isSelected = selectedMois === p.key;
     const finPrev2028 = soldesPrev[p.key] ?? 0;
     row2028 += makePill(p, finPrev2028, false, isFuture, isSelected, false, true);
-    const finReel2028 = soldeJourJ(p.key, idx); // 17/12/2026 : vrai jour J pour la période en cours
+    const finReel2028 = soldes[p.key]?.fin ?? 0;
     rowReel2028 += makePill(p, finReel2028, false, isFuture, isSelected, false);
     const nourritureDepensee2028 = getSommeEntreesAll(p.key, 'nourriture');
     const persoDepense2028 = getSommeEntreesAll(p.key, 'perso');
@@ -5249,14 +5154,14 @@ function retablirDette() {
 // ============================================================================
 const AIDES = {
   alerteDeficit: {
-    fr: { titre: "🐾 DÉFICIT PROJETÉ", aquoi: "Cette période va se terminer avec un solde NÉGATIF. Ce n'est pas une prévision lointaine : si rien ne change, le compte passera sous zéro.", etapes: ["<b>Clique sur la bulle rouge.</b> La fenêtre Épargne s'ouvre avec un virement déjà pré-rempli.", "Le <b>montant</b> proposé est le minimum pour finir la période à 100 $, pas plus.", "La <b>date</b> proposée est celle du jour. Tu peux la changer.", "Vérifie, puis valide. Le retrait d'épargne et l'entrée « Autre revenu » sont créés ensemble.", "Si tu ne veux pas puiser dans l'épargne : réduis les dépenses à venir, ou corrige le budget de la période."], notes: "<b>Pourquoi maintenant :</b> l'alerte apparaît tôt exprès, pour laisser le choix. Attendre le dernier moment force à retirer davantage. Si l'épargne ne suffit pas, c'est l'alerte <b>⚠️ ÉPARGNE INSUFFISANTE</b> qui prendra le relais — et là il faut agir sur les dépenses, pas sur les virements." },
-    en: { titre: "🐾 PROJECTED DEFICIT", aquoi: "This period will end with a NEGATIVE balance. This is not a distant forecast: if nothing changes, the account will go below zero.", etapes: ["<b>Click the red bubble.</b> The Savings window opens with a transfer already filled in.", "The suggested <b>amount</b> is the minimum to end the period at $100, no more.", "The suggested <b>date</b> is today's date. You can change it.", "Check it, then confirm. The savings withdrawal and the \"Autre revenu\" entry are created together.", "If you would rather not use savings: cut upcoming spending, or fix the period's budget."], notes: "<b>Why now:</b> the alert appears early on purpose, to leave a choice. Waiting until the last moment forces a bigger withdrawal. If savings are not enough, the <b>⚠️ ÉPARGNE INSUFFISANTE</b> alert takes over — and then you must act on spending, not on transfers." },
-    es: { titre: "🐾 DÉFICIT PREVISTO", aquoi: "Este periodo va a terminar con saldo NEGATIVO. No es una previsión lejana: si nada cambia, la cuenta bajará de cero.", etapes: ["<b>Pulsa la burbuja roja.</b> Se abre la ventana de Ahorro con una transferencia ya rellenada.", "El <b>importe</b> propuesto es el mínimo para terminar el periodo en 100 $, ni un céntimo más.", "La <b>fecha</b> propuesta es la de hoy. Puedes cambiarla.", "Revísalo y valida. La retirada de ahorro y el apunte « Autre revenu » se crean juntos.", "Si prefieres no tocar el ahorro: reduce los gastos futuros, o corrige el presupuesto del periodo."], notes: "<b>Por qué ahora:</b> la alerta aparece pronto a propósito, para dejar margen de elección. Esperar al último momento obliga a sacar más. Si el ahorro no basta, tomará el relevo la alerta <b>⚠️ ÉPARGNE INSUFFISANTE</b> — y entonces hay que actuar sobre los gastos, no sobre las transferencias." }
+    fr: { titre: "🐾 DÉFICIT PROJETÉ", aquoi: "Cette période va se terminer avec un solde NÉGATIF. Ce n'est pas une prévision lointaine : si rien ne change, le compte passera sous zéro.", etapes: ["<b>Clique sur la bulle rouge.</b> La fenêtre Épargne s'ouvre avec un virement déjà pré-rempli.", "Le <b>montant</b> proposé est le minimum pour finir la période à 100 $, pas plus.", "La <b>date</b> proposée est le 1er du 2e mois de la période, pour laisser l'argent en épargne le plus longtemps possible.", "Vérifie, puis valide. Le retrait d'épargne et l'entrée « Autre revenu » sont créés ensemble.", "Si tu ne veux pas puiser dans l'épargne : réduis les dépenses à venir, ou corrige le budget de la période."], notes: "<b>Pourquoi maintenant :</b> l'alerte apparaît tôt exprès, pour laisser le choix. Attendre le dernier moment force à retirer davantage. Si l'épargne ne suffit pas, c'est l'alerte <b>⚠️ ÉPARGNE INSUFFISANTE</b> qui prendra le relais — et là il faut agir sur les dépenses, pas sur les virements." },
+    en: { titre: "🐾 PROJECTED DEFICIT", aquoi: "This period will end with a NEGATIVE balance. This is not a distant forecast: if nothing changes, the account will go below zero.", etapes: ["<b>Click the red bubble.</b> The Savings window opens with a transfer already filled in.", "The suggested <b>amount</b> is the minimum to end the period at $100, no more.", "The suggested <b>date</b> is the 1st of the period's second month, to keep the money in savings as long as possible.", "Check it, then confirm. The savings withdrawal and the \"Autre revenu\" entry are created together.", "If you would rather not use savings: cut upcoming spending, or fix the period's budget."], notes: "<b>Why now:</b> the alert appears early on purpose, to leave a choice. Waiting until the last moment forces a bigger withdrawal. If savings are not enough, the <b>⚠️ ÉPARGNE INSUFFISANTE</b> alert takes over — and then you must act on spending, not on transfers." },
+    es: { titre: "🐾 DÉFICIT PREVISTO", aquoi: "Este periodo va a terminar con saldo NEGATIVO. No es una previsión lejana: si nada cambia, la cuenta bajará de cero.", etapes: ["<b>Pulsa la burbuja roja.</b> Se abre la ventana de Ahorro con una transferencia ya rellenada.", "El <b>importe</b> propuesto es el mínimo para terminar el periodo en 100 $, ni un céntimo más.", "La <b>fecha</b> propuesta es el día 1 del segundo mes del periodo, para dejar el dinero en el ahorro el mayor tiempo posible.", "Revísalo y valida. La retirada de ahorro y el apunte « Autre revenu » se crean juntos.", "Si prefieres no tocar el ahorro: reduce los gastos futuros, o corrige el presupuesto del periodo."], notes: "<b>Por qué ahora:</b> la alerta aparece pronto a propósito, para dejar margen de elección. Esperar al último momento obliga a sacar más. Si el ahorro no basta, tomará el relevo la alerta <b>⚠️ ÉPARGNE INSUFFISANTE</b> — y entonces hay que actuar sobre los gastos, no sobre las transferencias." }
   },
   alerteSuggestion: {
-    fr: { titre: "💡 SUGGESTION", aquoi: "La période en cours va finir sous 100 $ — pas forcément en négatif, mais trop juste pour être confortable.", etapes: ["<b>Clique sur la bulle bleue.</b> Le virement épargne→courant est pré-rempli.", "Montant : le minimum pour finir à 100 $. Date : celle du jour, modifiable.", "Valide si ça te convient, ou ferme la bulle si tu préfères ne rien faire.", "Rien n'est obligatoire : c'est une suggestion, pas une alerte de danger."], notes: "<b>Différence avec 🐾 DÉFICIT PROJETÉ :</b> ici le compte ne passe pas en négatif, il descend seulement sous le seuil de confort de 100 $. C'est le moment idéal pour agir sans stress — un petit virement maintenant évite un gros plus tard." },
-    en: { titre: "💡 SUGGESTION", aquoi: "The current period will end below $100 — not necessarily negative, but too tight to be comfortable.", etapes: ["<b>Click the blue bubble.</b> The savings-to-current transfer is pre-filled.", "Amount: the minimum to end at $100. Date: today, editable.", "Confirm if it suits you, or close the bubble if you prefer to do nothing.", "Nothing is mandatory: this is a suggestion, not a danger alert."], notes: "<b>Difference from 🐾 DÉFICIT PROJETÉ:</b> here the account does not go negative, it only drops below the $100 comfort floor. This is the ideal moment to act calmly — a small transfer now avoids a big one later." },
-    es: { titre: "💡 SUGERENCIA", aquoi: "El periodo en curso terminará por debajo de 100 $ — no necesariamente en negativo, pero demasiado justo para estar tranquilo.", etapes: ["<b>Pulsa la burbuja azul.</b> La transferencia ahorro→cuenta corriente viene ya rellenada.", "Importe: el mínimo para terminar en 100 $. Fecha: la de hoy, modificable.", "Valida si te parece bien, o cierra la burbuja si prefieres no hacer nada.", "Nada es obligatorio: es una sugerencia, no una alerta de peligro."], notes: "<b>Diferencia con 🐾 DÉFICIT PROJETÉ:</b> aquí la cuenta no se pone en negativo, solo baja del umbral de comodidad de 100 $. Es el momento ideal para actuar con calma — una transferencia pequeña ahora evita una grande después." }
+    fr: { titre: "💡 SUGGESTION", aquoi: "La période en cours va finir sous 100 $ — pas forcément en négatif, mais trop juste pour être confortable.", etapes: ["<b>Clique sur la bulle bleue.</b> Le virement épargne→courant est pré-rempli.", "Montant : le minimum pour finir à 100 $. Date : le 1er du 2e mois de la période.", "Valide si ça te convient, ou ferme la bulle si tu préfères ne rien faire.", "Rien n'est obligatoire : c'est une suggestion, pas une alerte de danger."], notes: "<b>Différence avec 🐾 DÉFICIT PROJETÉ :</b> ici le compte ne passe pas en négatif, il descend seulement sous le seuil de confort de 100 $. C'est le moment idéal pour agir sans stress — un petit virement maintenant évite un gros plus tard." },
+    en: { titre: "💡 SUGGESTION", aquoi: "The current period will end below $100 — not necessarily negative, but too tight to be comfortable.", etapes: ["<b>Click the blue bubble.</b> The savings-to-current transfer is pre-filled.", "Amount: the minimum to end at $100. Date: the 1st of the period's second month.", "Confirm if it suits you, or close the bubble if you prefer to do nothing.", "Nothing is mandatory: this is a suggestion, not a danger alert."], notes: "<b>Difference from 🐾 DÉFICIT PROJETÉ:</b> here the account does not go negative, it only drops below the $100 comfort floor. This is the ideal moment to act calmly — a small transfer now avoids a big one later." },
+    es: { titre: "💡 SUGERENCIA", aquoi: "El periodo en curso terminará por debajo de 100 $ — no necesariamente en negativo, pero demasiado justo para estar tranquilo.", etapes: ["<b>Pulsa la burbuja azul.</b> La transferencia ahorro→cuenta corriente viene ya rellenada.", "Importe: el mínimo para terminar en 100 $. Fecha: el día 1 del segundo mes del periodo.", "Valida si te parece bien, o cierra la burbuja si prefieres no hacer nada.", "Nada es obligatorio: es una sugerencia, no una alerta de peligro."], notes: "<b>Diferencia con 🐾 DÉFICIT PROJETÉ:</b> aquí la cuenta no se pone en negativo, solo baja del umbral de comodidad de 100 $. Es el momento ideal para actuar con calma — una transferencia pequeña ahora evita una grande después." }
   },
   alerteEpargneInsuffisante: {
     fr: { titre: "⚠️ ÉPARGNE INSUFFISANTE", aquoi: "L'épargne ne suffira plus à combler les déficits dans les 3 prochaines périodes. Le virement ne peut plus être la solution.", etapes: ["<b>Ouvre 📊 Voir la projection</b> (fenêtre Épargne) pour voir la période exacte où l'épargne s'épuise.", "Regarde ce qui pèse le plus : loyer, budget nourriture/perso, frais divers.", "Trois leviers réels : <b>réduire les budgets</b> (🔧 Paramètres), <b>augmenter les revenus</b>, ou <b>reporter une dépense</b>.", "Un virement d'épargne ne fera que déplacer le problème de quelques semaines."], notes: "<b>C'est la seule alerte qui ne se règle pas avec un bouton.</b> Elle signale un déséquilibre de fond : les dépenses dépassent durablement les revenus. Elle n'apparaît que si la rupture est prévue dans les ~3 mois, pour ne pas alarmer inutilement sur des projections lointaines." },
@@ -5289,9 +5194,9 @@ const AIDES = {
     es: { titre: "🚀 Para empezar", aquoi: "Visión general de la aplicación. Sigue el presupuesto de Rafael periodo a periodo, del 16 de un mes al 15 del siguiente.", etapes: ["La <b>barra superior</b> muestra las alertas importantes del momento.", "La <b>tira de píldoras</b> muestra el saldo de cada periodo. Haz clic en una píldora para ver el detalle debajo.", "El <b>detalle del periodo</b> lista los ingresos, los gastos varios y los gastos diarios.", "Los botones a la derecha de la barra abren las herramientas: Ajustes, Recordatorios, Simulación, Tabla."], notes: "Cada función tiene una pequeña <b>?</b> azul al lado. Al pulsarla, la ventana de ayuda se queda abierta mientras usas la función, y puedes moverla donde quieras." }
   },
   pilules: {
-    fr: { titre: "📅 Les pilules de périodes", aquoi: "La frise du haut montre le solde de chaque période. Une période va du 16 d'un mois au 15 du mois suivant.", etapes: ["<b>réel jour J</b> : où en est le compte aujourd'hui dans cette période.", "<b>prévi / simu fin pér.</b> : le solde de fin de période si tout le budget est dépensé, virements d'épargne compris pour rester à 100 $.", "<b>dispo</b> : ce qu'il reste à dépenser en Nourriture + Perso.", "Clique sur une pilule pour afficher le détail de cette période plus bas.", "<b>▶ Afficher 2027 / 2028</b> déroule les années suivantes."], notes: "<b>👁 Masquer 2026</b> cache les lignes 2026 pour y voir plus clair. La ligne des mois reste toujours visible : elle sert de repère de colonnes pour toutes les années." },
-    en: { titre: "📅 The period pills", aquoi: "The top strip shows the balance for each period. A period runs from the 16th of one month to the 15th of the next.", etapes: ["<b>réel jour J</b>: where the account stands today within this period.", "<b>prévi / simu fin pér.</b>: the end-of-period balance if the whole budget is spent, including savings transfers to stay at $100.", "<b>dispo</b>: what is left to spend on Food + Personal.", "Click a pill to show that period's detail below.", "<b>▶ Afficher 2027 / 2028</b> reveals the following years."], notes: "<b>👁 Masquer 2026</b> hides the 2026 rows for clarity. The month row always stays visible: it is the column reference for every year." },
-    es: { titre: "📅 Las píldoras de periodos", aquoi: "La tira de arriba muestra el saldo de cada periodo. Un periodo va del 16 de un mes al 15 del mes siguiente.", etapes: ["<b>réel jour J</b>: cómo está la cuenta hoy dentro de este periodo.", "<b>prévi / simu fin pér.</b>: el saldo final si se gasta todo el presupuesto, con las transferencias de ahorro para quedar en 100 $.", "<b>dispo</b>: lo que queda por gastar en Comida + Personal.", "Haz clic en una píldora para mostrar el detalle de ese periodo más abajo.", "<b>▶ Afficher 2027 / 2028</b> despliega los años siguientes."], notes: "<b>👁 Masquer 2026</b> oculta las líneas de 2026 para ver más claro. La línea de los meses siempre queda visible: es la referencia de columnas para todos los años." }
+    fr: { titre: "📅 Les pilules de périodes", aquoi: "La frise du haut montre le solde de chaque période. Une période va du 16 d'un mois au 15 du mois suivant.", etapes: ["<b>réel jour J</b> : où en est le compte aujourd'hui dans cette période.", "<b>prévi fin pér.</b> : le solde prévu à la fin de la période.", "<b>dispo</b> : ce qu'il reste à dépenser en Nourriture + Perso.", "Clique sur une pilule pour afficher le détail de cette période plus bas.", "<b>▶ Afficher 2027 / 2028</b> déroule les années suivantes."], notes: "<b>👁 Masquer 2026</b> cache les lignes 2026 pour y voir plus clair. La ligne des mois reste toujours visible : elle sert de repère de colonnes pour toutes les années." },
+    en: { titre: "📅 The period pills", aquoi: "The top strip shows the balance for each period. A period runs from the 16th of one month to the 15th of the next.", etapes: ["<b>réel jour J</b>: where the account stands today within this period.", "<b>prévi fin pér.</b>: the expected balance at the end of the period.", "<b>dispo</b>: what is left to spend on Food + Personal.", "Click a pill to show that period's detail below.", "<b>▶ Afficher 2027 / 2028</b> reveals the following years."], notes: "<b>👁 Masquer 2026</b> hides the 2026 rows for clarity. The month row always stays visible: it is the column reference for every year." },
+    es: { titre: "📅 Las píldoras de periodos", aquoi: "La tira de arriba muestra el saldo de cada periodo. Un periodo va del 16 de un mes al 15 del mes siguiente.", etapes: ["<b>réel jour J</b>: cómo está la cuenta hoy dentro de este periodo.", "<b>prévi fin pér.</b>: el saldo previsto al final del periodo.", "<b>dispo</b>: lo que queda por gastar en Comida + Personal.", "Haz clic en una píldora para mostrar el detalle de ese periodo más abajo.", "<b>▶ Afficher 2027 / 2028</b> despliega los años siguientes."], notes: "<b>👁 Masquer 2026</b> oculta las líneas de 2026 para ver más claro. La línea de los meses siempre queda visible: es la referencia de columnas para todos los años." }
   },
   saisieDepense: {
     fr: { titre: "🛒 Saisir une dépense", aquoi: "Enregistre un achat dans une des trois catégories : Nourriture, Perso ou Exceptionnel.", etapes: ["Choisis la catégorie.", "Entre le montant et une description courte.", "Vérifie la date (aujourd'hui par défaut).", "Enregistre."], notes: "<b>Nourriture</b> et <b>Perso</b> ont chacun un budget par période. <b>Exceptionnel</b> n'en a pas : c'est pour les dépenses hors budget qui ne doivent pas manger le quotidien." },
@@ -5324,7 +5229,7 @@ const AIDES = {
     es: { titre: "🚫 Anular la deuda", aquoi: "Borra la deuda porque el propietario renuncia a ella, por ejemplo compensada por el prepago de la vivienda. NO es una devolución.", etapes: ["Pulsa <b>🚫 Annuler la dette</b>.", "Indica el motivo (se propone un texto).", "Confirma."], notes: "⚠️ No se registra ningún movimiento de dinero: la cuenta y el ahorro no cambian. Es reversible en cualquier momento con <b>↩ Rétablir la dette</b>, y el historial se conserva intacto." }
   },
   epargne: {
-    fr: { titre: "💰 Compte Épargne", aquoi: "Compte séparé du compte courant. Clique sur la bulle verte du bandeau pour l'ouvrir : tu y vois le solde, l'historique, et tu peux déposer ou retirer.", etapes: ["<b>Dépôt</b> : l'argent quitte le compte courant. Une dépense « Exceptionnel » nommée « Dépôt épargne » est créée automatiquement.", "<b>Retrait</b> : l'argent revient sur le compte courant. Un « Autre revenu » nommé « Retrait épargne » est créé automatiquement.", "<b>Intérêts</b> : s'ajoutent à l'épargne <b>sans toucher</b> au compte courant. Seul mouvement sans écriture liée.", "<b>Dépôt direct</b> 🏦 : un encaissement reçu directement sur l'épargne (un chèque, par exemple). Comme les intérêts, il ne crée aucune écriture dans le compte courant — mais il n'entre pas dans le total des intérêts perçus.", "<b>Retrait direct</b> 💸 : une somme prélevée directement sur l'épargne, typiquement des frais bancaires. Symétrique du dépôt direct : l'épargne baisse, le compte courant ne bouge pas.", "Le solde de la bulle est celui de la <b>période sélectionnée</b> dans les pilules, pas forcément celui d'aujourd'hui.", "<b>📊 Voir la projection</b>, en bas de la fenêtre, ouvre un second écran : jusqu'à quand l'épargne peut tenir. Il a sa propre aide."], notes: "<b>Le point à comprendre :</b> un dépôt ou un retrait n'est jamais un simple chiffre dans un coin — il crée toujours une <b>vraie écriture liée</b> dans les comptes. Les deux vivent et meurent ensemble : supprimer le mouvement supprime l'écriture, supprimer l'écriture supprime le mouvement, avec une confirmation à chaque fois. C'est ce qui garantit que le total épargne + compte courant reste juste. ⚠️ Ne saisis donc <b>jamais</b> un virement d'épargne à la main en « Autre revenu » : il serait compté deux fois." },
+    fr: { titre: "💰 Compte Épargne", aquoi: "Compte séparé du compte courant. Clique sur la bulle verte du bandeau pour l'ouvrir : tu y vois le solde, l'historique, et tu peux déposer ou retirer.", etapes: ["<b>Dépôt</b> : l'argent quitte le compte courant. Une dépense « Exceptionnel » nommée « Dépôt épargne » est créée automatiquement.", "<b>Retrait</b> : l'argent revient sur le compte courant. Un « Autre revenu » nommé « Retrait épargne » est créé automatiquement.", "<b>Intérêts</b> : s'ajoutent à l'épargne <b>sans toucher</b> au compte courant. Seul mouvement sans écriture liée.", "Le solde de la bulle est celui de la <b>période sélectionnée</b> dans les pilules, pas forcément celui d'aujourd'hui.", "<b>📊 Voir la projection</b>, en bas de la fenêtre, ouvre un second écran : jusqu'à quand l'épargne peut tenir. Il a sa propre aide."], notes: "<b>Le point à comprendre :</b> un dépôt ou un retrait n'est jamais un simple chiffre dans un coin — il crée toujours une <b>vraie écriture liée</b> dans les comptes. Les deux vivent et meurent ensemble : supprimer le mouvement supprime l'écriture, supprimer l'écriture supprime le mouvement, avec une confirmation à chaque fois. C'est ce qui garantit que le total épargne + compte courant reste juste. ⚠️ Ne saisis donc <b>jamais</b> un virement d'épargne à la main en « Autre revenu » : il serait compté deux fois." },
     en: { titre: "💰 Savings account", aquoi: "An account separate from the current account. Click the green bubble in the banner to open it: you see the balance, the history, and can deposit or withdraw.", etapes: ["<b>Deposit</b>: money leaves the current account. An \"Exceptionnel\" expense called \"Dépôt épargne\" is created automatically.", "<b>Withdrawal</b>: money returns to the current account. An \"Autre revenu\" entry called \"Retrait épargne\" is created automatically.", "<b>Interest</b>: added to savings <b>without touching</b> the current account. The only movement with no linked entry.", "The bubble's balance is for the <b>period selected</b> in the pills, not necessarily today's.", "<b>📊 Voir la projection</b>, at the bottom of the window, opens a second screen: how long the savings can last. It has its own help page."], notes: "<b>The key idea:</b> a deposit or withdrawal is never just a number in a corner — it always creates a <b>real linked entry</b> in the accounts. The two live and die together: deleting the movement deletes the entry, deleting the entry deletes the movement, with a confirmation each time. That is what keeps savings + current account correct. ⚠️ So <b>never</b> enter a savings transfer by hand as \"Autre revenu\": it would be counted twice." },
     es: { titre: "💰 Cuenta de Ahorro", aquoi: "Cuenta separada de la cuenta corriente. Pulsa la burbuja verde de la barra superior para abrirla: verás el saldo, el historial, y podrás ingresar o retirar.", etapes: ["<b>Ingreso (dépôt)</b>: el dinero sale de la cuenta corriente. Se crea automáticamente un gasto « Exceptionnel » llamado « Dépôt épargne ».", "<b>Retirada (retrait)</b>: el dinero vuelve a la cuenta corriente. Se crea automáticamente un « Autre revenu » llamado « Retrait épargne ».", "<b>Intereses</b>: se suman al ahorro <b>sin tocar</b> la cuenta corriente. Es el único movimiento sin apunte vinculado.", "El saldo de la burbuja es el del <b>periodo seleccionado</b> en las píldoras, no necesariamente el de hoy.", "<b>📊 Voir la projection</b>, abajo en la ventana, abre otra pantalla: hasta cuándo puede durar el ahorro. Tiene su propia ayuda."], notes: "<b>Lo importante:</b> un ingreso o una retirada nunca es una simple cifra suelta — siempre crea un <b>apunte real vinculado</b> en las cuentas. Los dos viven y mueren juntos: borrar el movimiento borra el apunte, borrar el apunte borra el movimiento, siempre con una confirmación. Eso es lo que mantiene correcto el total ahorro + cuenta corriente. ⚠️ Por eso <b>nunca</b> anotes a mano una transferencia de ahorro como « Autre revenu »: se contaría dos veces." }
   },
@@ -5334,9 +5239,9 @@ const AIDES = {
     es: { titre: "📊 Proyección del ahorro", aquoi: "Responde a una sola pregunta: ¿hasta cuándo puede durar el ahorro si se usa para mantener la cuenta corriente por encima de 100 $?", etapes: ["Abre <b>💰 Compte Épargne</b> y luego <b>📊 Voir la projection</b>.", "La app parte del saldo de <b>final del periodo en curso</b> y avanza periodo a periodo, aplicando los ingresos y gastos previstos.", "En cuanto un periodo terminaría <b>por debajo de 100 $</b>, saca del ahorro justo lo necesario para volver a 100 $ — ni un céntimo más.", "Se detiene en el periodo en que el ahorro ya no basta: esa es la fecha de agotamiento.", "Cada línea muestra el saldo <b>sin</b> ayuda, el importe sacado, el saldo después y lo que queda de ahorro."], notes: "<b>Tres cosas que conviene saber.</b> ① El punto de partida <b>no</b> es el saldo de hoy, sino el saldo de final de periodo, calculado como si el periodo ya hubiera terminado — si no, el resultado cambiaría cada día. ② El umbral de 100 $ es un <b>suelo de seguridad</b>, no un objetivo: solo se transfiere el mínimo. ③ Cuando se propone realmente una transferencia, su fecha es el <b>día 1 del segundo mes del periodo</b>: el dinero se queda en el ahorro todo el primer mes y solo llega cuando se cobra el metro. Es una simulación — <b>no se guarda nada</b>." }
   },
   suggestionVirement: {
-    fr: { titre: "💡 Suggestion de virement", aquoi: "Propose de transférer de l'épargne vers le compte courant quand une période risque de finir trop bas.", etapes: ["La pastille apparaît dès le début de la période concernée, pour laisser le temps de réagir.", "Clique dessus : la fenêtre Épargne s'ouvre avec le virement <b>déjà pré-rempli</b> — type retrait, montant calculé, date choisie.", "Vérifie et confirme, ou ferme si tu préfères gérer autrement.", "Tu peux modifier le montant et la date avant de valider : rien n'est imposé."], notes: "<b>La date proposée est celle du jour, et tu peux la changer. La date limite conseillée est le 1er du 2e mois de la période</b> — par exemple le 1er septembre pour la période du 16 août au 15 septembre. Ce n'est pas un hasard : c'est le jour où le métro est débité, donc le dernier moment utile. L'argent reste ainsi en épargne pendant tout le premier mois, au lieu d'être transféré dès le 16. Le montant, lui, est le minimum nécessaire pour finir la période au-dessus de 100 $." },
-    en: { titre: "💡 Transfer suggestion", aquoi: "Suggests moving money from savings to the current account when a period risks ending too low.", etapes: ["The badge appears from the start of the affected period, leaving time to react.", "Click it: the Savings window opens with the transfer <b>already pre-filled</b> — withdrawal type, computed amount, chosen date.", "Check and confirm, or close it if you prefer another approach.", "You can change the amount and date before saving: nothing is forced."], notes: "<b>The suggested date is today, and you can change it. The recommended deadline is the 1st of the period's second month</b> — e.g. 1 September for the 16 August–15 September period. That is not arbitrary: it is the day the metro is charged, so the last useful moment. The money therefore stays in savings for the whole first month instead of being moved on the 16th. The amount is the minimum needed to end the period above $100." },
-    es: { titre: "💡 Sugerencia de transferencia", aquoi: "Propone pasar dinero del ahorro a la cuenta corriente cuando un periodo corre el riesgo de terminar demasiado bajo.", etapes: ["El aviso aparece desde el principio del periodo afectado, para dar tiempo a reaccionar.", "Púlsalo: se abre la ventana de Ahorro con la transferencia <b>ya rellenada</b> — tipo retirada, importe calculado, fecha elegida.", "Revisa y confirma, o ciérralo si prefieres gestionarlo de otra forma.", "Puedes cambiar el importe y la fecha antes de validar: nada es obligatorio."], notes: "<b>La fecha propuesta es la de hoy, y puedes cambiarla. La fecha límite aconsejada es el día 1 del segundo mes del periodo</b> — por ejemplo el 1 de septiembre para el periodo del 16 de agosto al 15 de septiembre. No es casualidad: es el día en que se cobra el metro, o sea el último momento útil. Así el dinero se queda en el ahorro todo el primer mes en vez de moverse ya el día 16. El importe es el mínimo necesario para terminar el periodo por encima de 100 $." }
+    fr: { titre: "💡 Suggestion de virement", aquoi: "Propose de transférer de l'épargne vers le compte courant quand une période risque de finir trop bas.", etapes: ["La pastille apparaît dès le début de la période concernée, pour laisser le temps de réagir.", "Clique dessus : la fenêtre Épargne s'ouvre avec le virement <b>déjà pré-rempli</b> — type retrait, montant calculé, date choisie.", "Vérifie et confirme, ou ferme si tu préfères gérer autrement.", "Tu peux modifier le montant et la date avant de valider : rien n'est imposé."], notes: "<b>La date proposée est le 1er du 2e mois de la période</b> — par exemple le 1er septembre pour la période du 16 août au 15 septembre. Ce n'est pas un hasard : c'est le jour où le métro est débité, donc le dernier moment utile. L'argent reste ainsi en épargne pendant tout le premier mois, au lieu d'être transféré dès le 16. Le montant, lui, est le minimum nécessaire pour finir la période au-dessus de 100 $." },
+    en: { titre: "💡 Transfer suggestion", aquoi: "Suggests moving money from savings to the current account when a period risks ending too low.", etapes: ["The badge appears from the start of the affected period, leaving time to react.", "Click it: the Savings window opens with the transfer <b>already pre-filled</b> — withdrawal type, computed amount, chosen date.", "Check and confirm, or close it if you prefer another approach.", "You can change the amount and date before saving: nothing is forced."], notes: "<b>The suggested date is the 1st of the period's second month</b> — e.g. 1 September for the 16 August–15 September period. That is not arbitrary: it is the day the metro is charged, so the last useful moment. The money therefore stays in savings for the whole first month instead of being moved on the 16th. The amount is the minimum needed to end the period above $100." },
+    es: { titre: "💡 Sugerencia de transferencia", aquoi: "Propone pasar dinero del ahorro a la cuenta corriente cuando un periodo corre el riesgo de terminar demasiado bajo.", etapes: ["El aviso aparece desde el principio del periodo afectado, para dar tiempo a reaccionar.", "Púlsalo: se abre la ventana de Ahorro con la transferencia <b>ya rellenada</b> — tipo retirada, importe calculado, fecha elegida.", "Revisa y confirma, o ciérralo si prefieres gestionarlo de otra forma.", "Puedes cambiar el importe y la fecha antes de validar: nada es obligatorio."], notes: "<b>La fecha propuesta es el día 1 del segundo mes del periodo</b> — por ejemplo el 1 de septiembre para el periodo del 16 de agosto al 15 de septiembre. No es casualidad: es el día en que se cobra el metro, o sea el último momento útil. Así el dinero se queda en el ahorro todo el primer mes en vez de moverse ya el día 16. El importe es el mínimo necesario para terminar el periodo por encima de 100 $." }
   },
   reliquat: {
     fr: { titre: "🎁 Reliquat", aquoi: "Ce qui reste des budgets Nourriture et Perso à la fin d'une période. Une bulle verte apparaît au début de la période suivante.", etapes: ["Clique sur la bulle verte pour voir le montant.", "Choisis : reporter sur le budget <b>Nourriture</b> ou <b>Perso</b>, verser au <b>💰 Compte Épargne</b>, ou l'appliquer à la <b>dette</b>.", "Ou ferme avec ✕ pour ne rien faire."], notes: "La bulle expire après 10 jours. Si une catégorie a été dépassée, le reliquat peut être négatif : c'est un déficit, pas un bonus." },
@@ -6037,79 +5942,6 @@ function fermerDetteCalendrier() {
   }
 }
 
-// ============================================================
-//  DÉTAIL DU SOLDE JOUR J — 17/12/2026
-//  Clic sur la bulle « réel » de la période en cours : chaque ligne du calcul, avec sa date.
-//  Mêmes règles que getSoldeJourJActuel() et getFraisFixesEngagesAvant().
-// ============================================================
-function getLignesPeriode(key) {
-  const L = [], add = (date, nom, montant) => { if (montant) L.push({ date, nom, montant }); };
-  getEntreesPeriode(key).forEach(e => {
-    if (['salaire','autre'].includes(e.type)) add(e.date, e.desc, e.montant);
-    else if (['nourriture','perso','exceptionnel','autre_fixe'].includes(e.type) && !e.rembourse) add(e.date, e.desc, -e.montant);
-  });
-  ((state.loyerEntrees || {})[key] || []).forEach(e => add(e.date, e.desc || 'Loyer', -e.montant));
-  getSanteEntrees(key).forEach(e => add(e.date, e.desc, e.sens === 'remboursement' ? e.montant : -e.montant));
-  const noms = { electricite:'Électricité', assurance:'Assurance', gym:'Gym', netflix:'Netflix', fido:'Fido', bixi:'Bixi', metro:'Métro' };
-  Object.keys(noms).forEach(k => getFixeEntreesPeriode(k, key).forEach(e => add(e.date, noms[k], -e.montant)));
-  const deb = getDateDebutPeriode(key);
-  const auto = (k, decalage, montant) => {
-    if (!hasFixeEntrees(k, key)) add(_gymCle(dateDebit(deb.getFullYear(), deb.getMonth() + decalage, getJourDebit(k))), noms[k], -montant);
-  };
-  if (!hasFixeEntrees('gym', key)) getGymPrelevementsPeriode(key).forEach(g => add(_gymCle(g.date), 'Gym', -g.montant));
-  auto('fido', 0, getFidoAuto(key));
-  auto('netflix', 0, getNetflixAuto(key));
-  auto('metro', 1, getMetroAuto(key));
-  getEpargneMouvementsPeriode(key).filter(m => !m._linkedEntreeId).forEach(m => {
-    if (m.type === 'depot') add(m.date, 'Dépôt épargne', -m.montant);
-    if (m.type === 'retrait') add(m.date, 'Retrait épargne', m.montant);
-  });
-  return L.sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function ouvrirDetailJourJ() {
-  const p = PERIODES[getCurrentPeriodeIndex()], s = calculerSoldes()[p.key], ref = getDateRef();
-  const cents = n => Math.round(n * 100) / 100;
-  const total = getSoldeJourJActuel();
-  const lignes = getLignesPeriode(p.key);
-  const faites = lignes.filter(l => l.date <= ref), avenir = lignes.filter(l => l.date > ref);
-  const somme = a => a.reduce((x, l) => x + l.montant, 0);
-  // Tout écart est affiché, jamais caché (ex. « Solde réel » saisi à la main).
-  const ecart = cents(total - s.debut - somme(faites));
-  const ecartFin = cents(s.fin - total - somme(avenir));
-  const signe = m => (m < 0 ? '− ' : '+ ') + fmt(Math.abs(m));
-  const txt = x => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const rang = (nom, val, style) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px;${style || ''}"><span>${nom}</span><b style="white-space:nowrap;">${val}</b></div>`;
-  const rangs = a => a.map(l => rang(`<span style="color:var(--muted);">${l.date.slice(8)}/${l.date.slice(5, 7)}</span> ${txt(l.nom)}`, signe(l.montant), l.montant > 0 ? 'color:var(--green);' : '')).join('');
-  const fort = 'font-size:15px;font-weight:700;color:var(--accent);';
-  let ov = document.getElementById('modalJourJ');
-  if (!ov) {
-    ov = document.createElement('div');
-    ov.id = 'modalJourJ';
-    ov.className = 'modal-overlay';
-    document.body.appendChild(ov);
-  }
-  ov.innerHTML = `
-    <div class="modal" style="width:500px;max-width:95vw;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h2 style="margin:0;">🧮 Solde jour J au ${ref.slice(8)}/${ref.slice(5, 7)}/${ref.slice(0, 4)}</h2>
-        <span onclick="document.getElementById('modalJourJ').classList.remove('open')" style="cursor:pointer;font-size:18px;color:var(--muted);padding:0 4px;">✕</span>
-      </div>
-      <div style="max-height:65vh;overflow-y:auto;padding-right:6px;">
-        ${rang('Solde de départ', fmt(s.debut))}
-        ${rangs(faites)}
-        ${ecart ? rang(state.soldeRef !== null && state.soldeRef !== undefined ? 'Écart avec le « Solde réel » saisi' : 'Écart', signe(ecart), 'color:var(--yellow);') : ''}
-        ${rang('= Solde jour J', fmt(total), fort)}
-        ${avenir.length ? `<div style="font-size:11px;font-weight:700;color:var(--muted);margin:14px 0 2px;">PAS ENCORE COMPTÉ</div>${rangs(avenir)}` : ''}
-        ${ecartFin ? rang('Écart', signe(ecartFin), 'color:var(--yellow);') : ''}
-        ${rang('= Fin de période, sans les achats nourriture + perso à venir', fmt(s.fin), 'font-weight:700;')}
-      </div>
-    </div>`;
-  ov.classList.add('open');
-  const inner = ov.querySelector('.modal');
-  if (inner && typeof makeDraggable === 'function') makeDraggable(inner);
-}
-
 function selectMois(key) {
   fermerDetteCalendrier();
   selectedMois = key;
@@ -6387,7 +6219,7 @@ function saveDettePaiementCourant() {
     dateDebitProposee = `${d2.getFullYear()}-${String(d2.getMonth()+1).padStart(2,'0')}-01`;
   }
   // Option "depuis l'épargne" : disponible seulement si le solde d'épargne couvre le montant
-  const soldeEpargneActuel = getEpargneDisponible(dateDebitProposee);
+  const soldeEpargneActuel = getSoldeEpargne();
   const epargneApres = soldeEpargneActuel - montant;
   const epargneSuffisante = epargneApres >= 0;
 
@@ -6436,7 +6268,7 @@ function saveDettePaiementCourant() {
           <input type="radio" name="budgetChoix" value="epargne" id="choixEpargne" ${epargneSuffisante ? '' : 'disabled'}>
           <span>💰 Épargne</span>
         </div>
-        <div style="font-size:11px;color:var(--muted);">Disponible : <b style="color:var(--green);">${fmt(soldeEpargneActuel)}</b></div>
+        <div style="font-size:11px;color:var(--muted);">Solde : <b style="color:var(--green);">${fmt(soldeEpargneActuel)}</b></div>
         <div style="font-size:11px;">Après : <b style="color:${epargneApres < 0 ? 'var(--red)' : 'var(--green)'};">${fmt(epargneApres)}</b></div>
       </label>
     </div>
@@ -6571,9 +6403,9 @@ function confirmerExtra() {
     // Épargne). La dépense de remboursement ci-dessous redébite ce même montant.
     // Effet net sur le compte courant : 0$. Seule l'épargne diminue.
     if (choix === 'epargne') {
-      const soldeEp = getEpargneDisponible(dateSortie);
+      const soldeEp = getSoldeEpargne();
       if (montant > soldeEp) {
-        alert(`Épargne insuffisante.\n\nDisponible, virements programmés déduits : ${fmt(soldeEp)}\nMontant demandé : ${fmt(montant)}`);
+        alert(`Épargne insuffisante.\n\nSolde épargne : ${fmt(soldeEp)}\nMontant demandé : ${fmt(montant)}`);
         return;
       }
       if (!state.epargne) state.epargne = { soldeDepart: 0, mouvements: [] };
@@ -7089,12 +6921,9 @@ function qaAddDate(periode, type, idAmt, idDesc, idDate) {
   const desc = descEl?.value?.trim() || type;
   const date = dateEl?.value || getDateRef();
   if (isNaN(montant) || montant === 0) { amtEl?.focus(); return; }
-  // 17/12/2026 : la date décide de la période, comme pour une modification.
-  const cible = getPeriodeKeyPourDate(date) || periode;
-  if (!state.entrees[cible]) state.entrees[cible] = [];
-  state.entrees[cible].push({id: uid(), type, montant, desc, date, rembourse: false});
+  if (!state.entrees[periode]) state.entrees[periode] = [];
+  state.entrees[periode].push({id: uid(), type, montant, desc, date, rembourse: false});
   saveState();
-  if (cible !== periode) annoncerDeplacement(desc, cible);
   if (amtEl) amtEl.value = '';
   reinitSigne(idAmt);   // un « + » actif ne doit pas se reporter sur la saisie suivante
   if (descEl) descEl.value = '';
@@ -7194,33 +7023,6 @@ function cancelEditTx(rowId) {
   document.getElementById(rowId + '_edit').style.display = 'none';
 }
 
-// Mouvement d'épargne lié à une entrée — 17/12/2026. Le lien peut manquer d'un côté :
-// on le cherche dans les deux sens, puis par même date et même montant.
-function getMouvementLie(e) {
-  const mvs = (state.epargne && state.epargne.mouvements) || [];
-  return mvs.find(m => e._linkedEpargneId && m.id === e._linkedEpargneId)
-    || mvs.find(m => m._linkedEntreeId && m._linkedEntreeId === e.id)
-    || (/^retrait épargne/i.test(e.desc || '')
-        ? mvs.find(m => !m._linkedEntreeId && ['retrait','retraitdirect'].includes(m.type) && m.date === e.date && Math.abs(m.montant - e.montant) < 0.005)
-        : null) || null;
-}
-
-// Petit message qui disparaît seul : sans lui, une ligne déplacée semble effacée.
-function annoncerDeplacement(desc, cible) {
-  const p = PERIODES[getPeriodeIndex(cible)];
-  let el = document.getElementById('msgDeplacement');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'msgDeplacement';
-    el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:10001;background:#14405f;border:1px solid #4fc3f7;border-radius:8px;color:#fff;font-size:13px;font-weight:700;padding:10px 18px;max-width:90vw;';
-    document.body.appendChild(el);
-  }
-  el.textContent = `✓ « ${desc} » placé dans la période ${p.label} ${p.annee}`;
-  el.style.display = 'block';
-  clearTimeout(annoncerDeplacement._t);
-  annoncerDeplacement._t = setTimeout(() => { el.style.display = 'none'; }, 5000);
-}
-
 function saveEditTx(rowId, id, periode) {
   const montant = parseFloat(document.getElementById(rowId + '_amt')?.value);
   const desc = document.getElementById(rowId + '_desc')?.value?.trim();
@@ -7229,23 +7031,12 @@ function saveEditTx(rowId, id, periode) {
   const entrees = state.entrees[periode] || [];
   const e = entrees.find(x => x.id === id);
   if (e) {
-    const mv = getMouvementLie(e);   // avant de changer date et montant
     e.montant = montant;
     if (desc) e.desc = desc;
-    // 17/12/2026 : une date qui franchit le 15 change la saisie de période. Avant, elle
-    // restait comptée dans l'ancienne, et le mouvement d'épargne lié ne suivait pas.
-    const cible = getPeriodeKeyPourDate(date) || periode;
     e.date = date;
-    if (cible !== periode) {
-      state.entrees[periode] = entrees.filter(x => x.id !== id);
-      if (!state.entrees[cible]) state.entrees[cible] = [];
-      state.entrees[cible].push(e);
-    }
-    if (mv) { mv.date = date; mv.montant = montant; if (mv._linkedEntreeId) mv._linkedPeriode = cible; }
     saveState();
     render();
     renderVueMois(periode);
-    if (cible !== periode) annoncerDeplacement(e.desc, cible);
   }
 }
 
@@ -7263,7 +7054,7 @@ function detacherMouvementEpargneLie(periode, id) {
   const mvs = (state.epargne && state.epargne.mouvements) || [];
   const mv = mvs.find(m => m.id === entree._linkedEpargneId);
   if (!mv) return true;
-  const libelle = mv.type === 'retrait' ? 'retrait' : mv.type === 'depot' ? 'dépôt' : mv.type === 'externe' ? 'dépôt direct' : mv.type === 'retraitdirect' ? 'retrait direct' : mv.type;
+  const libelle = mv.type === 'retrait' ? 'retrait' : mv.type === 'depot' ? 'dépôt' : mv.type;
   if (!confirm(
       `Cette entrée est liée au compte épargne.\n\n` +
       `Le ${libelle} de ${fmt(mv.montant)} du ${mv.date} sera lui aussi supprimé de l'épargne.\n\n` +
@@ -7286,7 +7077,7 @@ function openModalSalaireVM() {
   openModal('modalSalaire');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    document.getElementById('salDate').value = getDatePourPeriode(selectedMois);
+    document.getElementById('salDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
   }
 }
 
@@ -7294,7 +7085,7 @@ function openModalAutreVM() {
   openModal('modalAutreSource');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    document.getElementById('asDate').value = getDatePourPeriode(selectedMois);
+    document.getElementById('asDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
   }
 }
 
@@ -7303,7 +7094,7 @@ function openModalDepenseVM(cat) {
   document.getElementById('depCat').value = cat;
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    document.getElementById('depDate').value = getDatePourPeriode(selectedMois);
+    document.getElementById('depDate').value = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
   }
   // Afficher/masquer le champ remboursement selon la catégorie
   document.getElementById('depRembRow').style.display =
@@ -7497,6 +7288,8 @@ function renderSimFixesGrid() {
 
   // ---- Jours de prélèvement (réglables, plus besoin de saisie manuelle) ----
   const jours = [
+    {key:'gym1',    label:'Gym — 1er prélèvement', aide:'jour du 1er mois de la période'},
+    {key:'gym2',    label:'Gym — 2e prélèvement',  aide:'jour du 2e mois de la période'},
     {key:'fido',    label:'Fido',                  aide:'jour du 1er mois'},
     {key:'netflix', label:'Netflix',               aide:'jour du 1er mois'},
     {key:'metro',   label:'Métro',                 aide:'jour du 2e mois'},
@@ -7516,18 +7309,6 @@ function renderSimFixesGrid() {
       <input type="number" id="jour_${j.key}" value="${getJourDebit(j.key)}" min="1" max="31" step="1">
     </div>`;
   }
-  // Le gym ne tombe pas un jour fixe du mois : il suit un cycle de 14 jours.
-  const _ga = (state && state.gymAncre) || GYM_ANCRE_DEFAUT;
-  html += `<div class="sim-item" style="grid-column:1/-1;">
-    <label>🏋️ Gym — date d'un prélèvement réel<span style="color:var(--muted);font-weight:400;">
-      — cycle de 14 jours calé sur cette date</span></label>
-    <input type="date" id="gym_ancre" value="${_ga}">
-    <div style="font-size:10px;color:var(--muted);line-height:1.4;margin-top:4px;">
-      Le gym est prélevé toutes les deux semaines, pas à date fixe. Reprends ici la date
-      d'un prélèvement lu sur le relevé : l'app en déduit tous les autres, avant comme
-      après. Si le cycle glisse un jour, il suffit de remettre une date récente.
-    </div>
-  </div>`;
   document.getElementById('simFixesGrid').innerHTML = html;
 }
 
@@ -7563,9 +7344,7 @@ function saveSimFixe() {
   }
   // Jours de prélèvement — bornés 1..31, valeur invalide = on garde l'ancienne
   if (!state.joursDebit) state.joursDebit = {...DEFAUT_JOURS_DEBIT};
-  const _elGa = document.getElementById('gym_ancre');
-  if (_elGa && /^\d{4}-\d{2}-\d{2}$/.test(_elGa.value)) state.gymAncre = _elGa.value;
-  for (const jk of ['fido','netflix','metro']) {
+  for (const jk of ['gym1','gym2','fido','netflix','metro']) {
     const el = document.getElementById('jour_' + jk);
     if (!el) continue;
     const n = parseInt(el.value, 10);
@@ -7642,7 +7421,8 @@ function openModalDepenseForMonth() {
   openModal('modalDepense');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    const d = getDatePourPeriode(selectedMois);
+    // Pré-remplir date au 20 du mois de début
+    const d = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
     document.getElementById('depDate').value = d;
   }
 }
@@ -7651,7 +7431,7 @@ function openModalAutreSourceForMonth() {
   openModal('modalAutreSource');
   if (selectedMois) {
     const p = PERIODES.find(x => x.key === selectedMois);
-    const d = getDatePourPeriode(selectedMois);
+    const d = `${p.anneeDebut}-${String(p.moisDebut).padStart(2,'0')}-20`;
     document.getElementById('asDate').value = d;
   }
 }
@@ -7858,6 +7638,7 @@ async function restaurerSauvegardeAuto(dateKey) {
 const FIREBASE_URL = 'https://comptes-rafael-default-rtdb.firebaseio.com';
 
 async function saveToFirebase() {
+  if (SANDBOX) return;   // bac à sable : aucune écriture vers Firebase
   // Garde : ne jamais écrire avant d'avoir lu Firebase au moins une fois.
   if (!_fbLu) return;
   // Une seule écriture à la fois ; une demande arrivée pendant est rejouée après.
@@ -7868,13 +7649,12 @@ async function saveToFirebase() {
     const res = await fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json');
     const raw = await res.json();
     const distant = (raw && typeof raw === 'object') ? normalizeFirebaseData(raw) : null;
-    // Fusion SYSTÉMATIQUE : plus aucune condition sur les horodatages. Ce que la
-    // mini-app ou un autre onglet a ajouté est repris ; ce que nous avons supprimé
-    // reste supprimé (voir _fbBase).
-    if (distant) {
-      const avant = _fbIds(state).size;
+    const rTs = (distant && distant._savedAt) || 0;
+    if (distant && rTs > _fbVu) {
+      // Quelqu'un a écrit depuis notre dernière lecture (la mini-app, un autre onglet) :
+      // on REPREND ce qu'il a ajouté au lieu de l'écraser.
       state = _fbFusionnerEtats(distant, state);
-      fusionne = _fbIds(state).size !== avant;
+      fusionne = true;
     }
     state._savedAt = Date.now();
     await fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json', {
@@ -7883,8 +7663,6 @@ async function saveToFirebase() {
       body: JSON.stringify(state)
     });
     _fbVu = state._savedAt;
-    // Point d'accord : local et Firebase sont identiques, _fbBase repart de cet état.
-    _fbBase = _fbIds(state);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch(e) { console.warn('Firebase save error:', e); }
   finally {
@@ -7928,50 +7706,17 @@ let _fbVu = 0;          // _savedAt du dernier état Firebase connu
 let _fbLu = false;      // Firebase a-t-il été lu au moins une fois ?
 let _fbEnCours = false, _fbAttente = false;
 
-// ------------------------------------------------------------
-// FUSION À TROIS POINTS — 03/10/2026
-// Le comparatif d'horodatage ne suffisait pas : si le localStorage portait une date
-// plus récente que Firebase, l'app gardait sa copie et réécrivait par-dessus sans
-// fusionner. Les saisies faites ailleurs entre-temps disparaissaient.
-// Désormais on fusionne AVANT CHAQUE ÉCRITURE, sans condition. Pour que les
-// suppressions restent possibles, on retient les ids connus au dernier point d'accord
-// (_fbBase) : une ligne distante dont l'id y figure mais qui a disparu localement est
-// une suppression volontaire, on ne la ressuscite pas. Une ligne distante inconnue de
-// _fbBase est un ajout fait ailleurs, on la reprend.
-// ------------------------------------------------------------
-let _fbBase = new Set();
-
 function _fbArr(x) { return !x ? [] : (Array.isArray(x) ? x : Object.values(x)); }
 function _fbSig(e) { return e.date + '|' + (e.type || '') + '|' + Number(e.montant).toFixed(2) + '|' + (e.desc || ''); }
 
-// Tous les ids présents dans un état, toutes collections confondues.
-function _fbIds(s) {
-  const out = new Set();
-  if (!s) return out;
-  ['entrees','loyerEntrees','santeEntrees','detteExtras'].forEach(p => {
-    Object.values(s[p] || {}).forEach(v => _fbArr(v).forEach(e => { if (e && e.id) out.add(e.id); }));
-  });
-  Object.values(s.fixesEntrees || {}).forEach(c => {
-    Object.values(c || {}).forEach(v => _fbArr(v).forEach(e => { if (e && e.id) out.add(e.id); }));
-  });
-  _fbArr((s.epargne || {}).mouvements).forEach(m => { if (m && m.id) out.add(m.id); });
-  return out;
-}
-
-// _fbBase ne fait que GRANDIR aux lectures : une suppression locale ne doit pas lui
-// faire oublier l'id, sinon le prochain cycle le rapatrierait depuis Firebase.
-function _fbMemoriser(s) { _fbIds(s).forEach(id => _fbBase.add(id)); }
-
-// Ajoute à `base` les lignes de `autre` qui n'y sont pas (même id, ou même contenu),
-// sauf celles que nous avons sciemment supprimées (id présent dans _fbBase).
+// Ajoute à `base` les lignes de `autre` qui n'y sont pas (même id, ou même contenu).
 function _fbFusionnerMap(base, autre) {
   const out = Object.assign({}, base || {});
   Object.keys(autre || {}).forEach(k => {
     const B = _fbArr(out[k]), A = _fbArr(autre[k]);
     const ids  = new Set(B.map(x => x && x.id));
     const sigs = new Set(B.map(x => x && _fbSig(x)));
-    out[k] = B.concat(A.filter(x => x && x.id && !ids.has(x.id)
-      && !_fbBase.has(x.id) && !sigs.has(_fbSig(x))));
+    out[k] = B.concat(A.filter(x => x && x.id && !ids.has(x.id) && !sigs.has(_fbSig(x))));
   });
   return out;
 }
@@ -7991,12 +7736,13 @@ function _fbFusionnerEtats(distant, local) {
     const B = _fbArr(out.epargne.mouvements);
     const ids = new Set(B.map(x => x && x.id));
     out.epargne.mouvements = B.concat(_fbArr(distant.epargne.mouvements)
-      .filter(x => x && x.id && !ids.has(x.id) && !_fbBase.has(x.id)));
+      .filter(x => x && x.id && !ids.has(x.id)));
   }
   return out;
 }
 
 async function loadFromFirebase() {
+  if (SANDBOX) return;   // bac à sable : aucune lecture depuis Firebase
   try {
     const res = await fetch(FIREBASE_URL + '/' + STORAGE_KEY + '.json');
     const raw = await res.json();
@@ -8011,46 +7757,22 @@ async function loadFromFirebase() {
     const fbTs = fbData._savedAt || 0;
     const localTs = localData ? (localData._savedAt || 0) : 0;
 
-    // Firebase plus récent : on adopte son état tel quel (réglages compris).
+    // N'ecraser localStorage que si Firebase est plus recent
     if (fbTs > localTs) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(fbData));
       state = loadState();
       _fbVu = Math.max(_fbVu, fbTs);
       _fbLu = true;
-      _fbMemoriser(state);
-      render();
-      return;
-    }
-
-    // Notre copie est plus récente — mais Firebase peut quand même contenir des
-    // saisies que nous n'avons pas (c'est le cas qui faisait perdre les saisies de
-    // la mini-app). On les reprend sans attendre la prochaine écriture.
-    // Test rapide avant la fusion (ce code tourne toutes les 5 s) : y a-t-il là-bas
-    // un id que nous n'avons pas ET que nous n'avons jamais eu ?
-    const idsLocaux = _fbIds(state);
-    let aReprendre = false;
-    _fbIds(fbData).forEach(id => {
-      if (!idsLocaux.has(id) && !_fbBase.has(id)) aReprendre = true;
-    });
-    if (aReprendre) {
-      state = _fbFusionnerEtats(fbData, state);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      _fbVu = Math.max(_fbVu, fbTs);
-      _fbLu = true;
-      _fbMemoriser(state);
       render();
       return;
     }
     _fbVu = Math.max(_fbVu, fbTs);
     _fbLu = true;
-    _fbMemoriser(state);
   } catch(e) { console.warn('Firebase load error:', e); }
 }
 
-// Polling toutes les 5 secondes. Le bac à sable se synchronise lui aussi désormais
-// (10/11/2026), mais sur SA PROPRE adresse Firebase — comptes_rafael_SANDBOX — qui
-// n'a aucun lien avec comptes_rafael_v1 utilisé par v2 et la mini-app.
-setInterval(loadFromFirebase, 5000);
+// Polling toutes les 5 secondes
+if (!SANDBOX) setInterval(loadFromFirebase, 5000);
 
 document.addEventListener('DOMContentLoaded', async function() {
   // TOUJOURS lire Firebase avant le premier affichage. Avant, quand localStorage
@@ -8064,24 +7786,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     state.selectedMois = curKey;
   }
   render();
-  centrerPeriodeCourante();
-  // 25/11/2026 : afficherEcranPin() n'a jamais été écrite — l'écran PIN est du
-  // balisage mort. L'appel levait une erreur à chaque chargement.
-  if (typeof afficherEcranPin === 'function') afficherEcranPin();
+  afficherEcranPin();
 });
-
-// Sur un téléphone, la rangée de périodes défile horizontalement et s'ouvre donc
-// sur décembre 2025, la première. On amène la période en cours sous les yeux au
-// chargement. Sur grand écran les douze périodes tiennent, la fonction ne fait rien.
-function centrerPeriodeCourante() {
-  if (window.innerWidth > 820) return;
-  const wrap = document.getElementById('pills-scroll-wrap');
-  if (!wrap) return;
-  const pill = wrap.querySelector('.pill.selected') || wrap.querySelector('.pill.current');
-  if (!pill) return;
-  const r = pill.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-  wrap.scrollLeft += (r.left - w.left) - (w.width - r.width) / 2;
-}
 
 // Aligner les pills avec les colonnes du tableau
 function alignerPillsTableau() {
